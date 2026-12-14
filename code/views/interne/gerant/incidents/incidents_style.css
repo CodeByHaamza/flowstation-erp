@@ -1,0 +1,190 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f9;
+    margin: 0;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* --- Master-Detail Layout --- */
+.master-detail-container {
+    display: flex;
+    gap: 20px;
+    height: calc(100vh - 30px);
+}
+
+.master-pane {
+    flex: 1.2;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-top: 5px solid #1a365d;
+}
+
+.detail-pane {
+    flex: 1.8;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    padding: 25px;
+    overflow-y: auto;
+    position: relative;
+}
+
+.master-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+
+/* --- Table Styles --- */
+.table-container {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.incidents-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.incidents-table th, .incidents-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.incidents-table th {
+    background-color: #f1f4f8;
+    color: #1a365d;
+    position: sticky;
+    top: 0;
+}
+
+.incidents-table tr {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.incidents-table tr:hover {
+    background-color: #f1f1f1;
+}
+
+.incidents-table tr.selected-row {
+    background-color: #e3f2fd;
+    border-left: 4px solid #3498db;
+}
+
+/* --- Badges --- */
+.badge-type {
+    background: #e67e22;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+}
+.badge-status-pending {
+    color: #f39c12;
+    font-weight: bold;
+    font-size: 12px;
+}
+.badge-status-archived {
+    color: #27ae60;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* --- Right Views --- */
+.right-view { display: none; }
+.right-view.active { display: block; }
+
+.placeholder-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #7f8c8d;
+    text-align: center;
+    font-size: 1.1em;
+    padding-top: 100px;
+}
+
+.detail-header {
+    border-bottom: 2px solid #e67e22;
+    padding-bottom: 10px;
+}
+
+/* --- Form Styles --- */
+.form-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #2c3e50;
+    font-size: 13px;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: #3498db;
+    outline: none;
+}
+
+.form-group input:disabled, .form-group select:disabled, .form-group textarea:disabled {
+    background-color: #f9f9f9;
+    color: #7f8c8d;
+    cursor: not-allowed;
+}
+
+/* --- Buttons --- */
+.btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+.btn-primary { background: #1a365d; color: white; }
+.btn-primary:hover { background: #122847; }
+.btn-secondary { background: #95a5a6; color: white; }
+.btn-secondary:hover { background: #7f8c8d; }
+.btn-success { background: #27ae60; color: white; }
+.btn-success:hover { background: #2ecc71; }
+.btn-warning { background: #f39c12; color: white; }
+.btn-warning:hover { background: #e67e22; }
+
+/* --- Popup Feedback --- */
+.popup {
+    position: fixed; top: 20px; right: 20px;
+    background: white; padding: 15px 25px; border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-align: center; z-index: 2000;
+    animation: slideIn 0.3s ease-out;
+}
+.popup.hidden { display: none; }
+.popup.success { border-left: 5px solid #27ae60; }
+.popup.error { border-left: 5px solid #e74c3c; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.hidden { display: none !important; }

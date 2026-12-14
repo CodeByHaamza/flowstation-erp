@@ -1,0 +1,667 @@
+/* ========================================= */
+/* --- GLOBALS (Design Borne Tactile) --- */
+/* ========================================= */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #2c3e50; /* Fond sombre pour simuler l'extérieur de la borne */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Ajout d'un effet "cadre de tablette" autour de l'écran */
+.kiosk-bezel {
+    border: 15px solid #1a252f;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.1);
+}
+
+.screen {
+    width: 800px;
+    height: 600px;
+    min-height: 600px; /* Force la hauteur minimum */
+    flex-shrink: 0;    /* Interdit au navigateur d'écraser la div */
+    background: linear-gradient(180deg, #e6f3ff 0%, #cce5ff 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+}
+
+.footer {
+    background-color: #005eb8;
+    color: white;
+    text-align: center;
+    padding: 15px 0;
+    font-size: 14px;
+    font-weight: 500;
+    width: 100%;
+    box-shadow: 0 -2px 10px rgba(0,94,184,0.3);
+}
+
+.titre-service {
+    font-size: 32px;
+    color: #1a365d;
+    font-weight: 600;
+    margin-bottom: 40px;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+}
+
+/* --- NOUVEL ECRAN : CHOIX ENERGIE --- */
+.energie-container {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.card-energie {
+    width: 220px;
+    height: 250px;
+    background: white;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    transition: all 0.2s ease-in-out;
+    border: 2px solid transparent;
+}
+
+.card-energie:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.card-energie.carburant { border-bottom: 5px solid #005eb8; }
+.card-energie.electrique { border-bottom: 5px solid #27ae60; }
+
+.emoji-big { font-size: 60px; margin-bottom: 10px; }
+.card-energie h2 { margin: 0; font-size: 24px; color: #1a365d; }
+.card-energie p { margin: 5px 0 0 0; color: #7f8c8d; font-size: 14px; }
+
+
+/* ========================================= */
+/* --- US3 : ECRAN CHOIX CARBURANT --- */
+/* ========================================= */
+.carburants-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0 20px;
+}
+
+.card-carburant {
+    width: 130px;
+    height: 250px;
+    background: linear-gradient(135deg, #8cc6f4 0%, #6ab2ec 100%);
+    border: 2px solid #5aa7e6;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: #0f2c4b;
+    cursor: pointer;
+    box-shadow: 0 8px 15px rgba(106, 178, 236, 0.3);
+    transition: all 0.1s ease;
+    text-decoration: none;
+    padding: 10px;
+}
+
+.card-carburant:active {
+    transform: scale(0.95);
+    box-shadow: 0 2px 5px rgba(106, 178, 236, 0.4);
+}
+
+.card-carburant.disabled {
+    background: repeating-linear-gradient(
+        45deg,
+        #d0e3f2,
+        #d0e3f2 10px,
+        #bed5e8 10px,
+        #bed5e8 20px
+    );
+    border-color: #aebfd0;
+    color: #666;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.card-carburant.disabled:active { transform: none; }
+
+.txt-indisponible {
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 20px;
+    color: #555;
+    background: rgba(255,255,255,0.7);
+    padding: 5px;
+    border-radius: 5px;
+}
+
+/* --- BOUTONS --- */
+.btn-action {
+    padding: 15px 30px;
+    background: #005eb8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 94, 184, 0.3);
+    transition: background 0.2s;
+}
+.btn-action:hover { background: #004a94; }
+
+.btn-retour-subtle {
+    margin-top: 30px;
+    color: #555;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.5);
+    transition: background 0.2s;
+}
+.btn-retour-subtle:hover { background: rgba(255,255,255,0.8); }
+
+/* --- POMPE & JAUGE --- */
+.animation-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+    margin-bottom: 40px;
+}
+
+.pompe-emoji { font-size: 90px; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+.voiture-emoji { font-size: 110px; margin-bottom: -5px; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+.voiture-container { display: flex; flex-direction: column; align-items: center; }
+
+.jauge-fond {
+    width: 140px; height: 25px;
+    background: #e0e0e0; border-radius: 15px;
+    overflow: hidden; border: 3px solid #bdc3c7;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+}
+.jauge-niveau {
+    width: 0%; height: 100%; 
+    background: linear-gradient(90deg, #2ecc71, #27ae60);
+    transition: width 0.1s linear;
+}
+
+.btn-pistolet {
+    background: linear-gradient(180deg, #444, #222);
+    color: white; border: none;
+    padding: 20px 50px; font-size: 20px; font-weight: bold;
+    border-radius: 12px; cursor: pointer; user-select: none;
+    box-shadow: 0 8px 0 #111, 0 15px 20px rgba(0,0,0,0.4);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+.btn-pistolet:active {
+    transform: translateY(8px);
+    box-shadow: 0 0 0 #111, 0 5px 10px rgba(0,0,0,0.4);
+}
+
+/* --- POP-UP (Modal) --- */
+.modal-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(5px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 100;
+}
+
+.modal-box {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 320px;
+    border-top: 5px solid #ff3b30;
+}
+
+.modal-alerte {
+    background: #ffeaeb;
+    color: #ff3b30;
+    padding: 15px;
+    font-size: 22px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-weight: bold;
+    border: 1px solid #ffc2c2;
+}
+
+.btn-ok {
+    background: #14c814;
+    color: white;
+    border: none;
+    padding: 12px 50px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(20, 200, 20, 0.3);
+    transition: background 0.2s;
+}
+.btn-ok:hover { background: #10a810; }
+
+
+/* ========================================= */
+/* --- US4 : BORNE ELECTRIQUE --- */
+/* ========================================= */
+.borne-bg { background-color: #2c3e50; } 
+.borne-screen { background-color: #e6f3ff; } 
+.footer-borne { background-color: #005eb8; }
+
+.step-screen { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.step-screen h2 { font-size: 32px; color: #111; font-weight: normal; margin-bottom: 20px; }
+
+.flex-row { display: flex; gap: 20px; justify-content: center; }
+
+.btn-borne-blue {
+    background-color: #8cc6f4; border: 1px solid #5aa7e6; color: #111;
+    font-size: 20px; padding: 15px 25px; border-radius: 5px; cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.btn-valider-vert {
+    background-color: #14c814; color: white; border: none;
+    font-size: 22px; padding: 10px 40px; border-radius: 5px; cursor: pointer; margin-top: 30px;
+}
+.btn-danger-rouge {
+    background-color: #e31b23; color: white; border: none;
+    font-size: 18px; padding: 10px 30px; cursor: pointer;
+}
+
+.input-group { font-size: 22px; margin-top: 30px; display: flex; align-items: center; gap: 10px; }
+.input-group input[type="number"] { font-size: 22px; width: 80px; padding: 5px; text-align: center; background: #e0e0e0; border: 1px solid #aaa; }
+
+.slider-group { display: flex; align-items: center; gap: 15px; margin-top: 30px; font-size: 20px; }
+input[type="range"] { width: 200px; }
+.input-mini { width: 50px; text-align: center; font-size: 20px; background: #e0e0e0; border: 1px solid #aaa; }
+
+.txt-explicatif { font-size: 12px; color: #333; max-width: 400px; margin-top: 20px; }
+
+.align-left { align-items: flex-start; padding-left: 80px; }
+.info-ligne { font-size: 22px; margin: 15px 0; display: flex; align-items: center; width: 450px; justify-content: space-between; }
+.badge { background: #d9d9d9; border: 1px solid #aaa; padding: 5px 15px; min-width: 80px; text-align: center; display: inline-block; }
+.center-btn { width: 100%; display: flex; justify-content: center; }
+
+.txt-erreur { font-size: 22px; max-width: 500px; margin-bottom: 40px; margin-top: 50px; }
+
+
+/* ========================================= */
+/* --- US1 : PAIEMENT ECRAN PRINCIPAL --- */
+/* ========================================= */
+.payment-screen { padding-top: 50px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+.btn-paiement-square {
+    width: 180px; height: 180px;
+    background: linear-gradient(135deg, #8cc6f4 0%, #6ab2ec 100%);
+    border: 2px solid #5aa7e6; border-radius: 12px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    transition: transform 0.1s;
+}
+.btn-paiement-square:active { transform: scale(0.95); }
+.btn-paiement-square .big-text { font-size: 28px; font-weight: bold; color: #111; }
+.btn-paiement-square .small-text { font-size: 16px; color: #222; margin-top: 10px; }
+
+.instruction-txt { font-size: 24px; text-align: left; max-width: 400px; line-height: 1.5; color: #111;}
+
+.btn-retour-top {
+    position: absolute; top: 10px; left: 10px;
+    background: #8cc6f4; border: 1px solid #5aa7e6;
+    font-size: 24px; padding: 5px 15px; border-radius: 5px; cursor: pointer;
+}
+
+.btn-close-red {
+    position: absolute; top: 10px; right: 10px;
+    background: #e31b23; color: white; border: none;
+    font-size: 20px; width: 40px; height: 40px; border-radius: 5px; cursor: pointer;
+}
+
+/* ========================================= */
+/* --- US1 : LE TIROIR TPE (EXACTEMENT COMME LA CAISSE) --- */
+/* ========================================= */
+.tpe-drawer { position: absolute; bottom: -600px; right: 50px; width: 350px; height: 500px; background: #34495e; border-radius: 15px 15px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; z-index: 500; border: 2px solid #2c3e50; transition: bottom 0.5s ease-in-out; }
+.tpe-drawer.open { bottom: 0; }
+.tpe-top-bar { padding: 10px 15px; background: #2c3e50; color: white; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #455a64; }
+.tpe-close-btn { background: #c0392b; color: white; border: none; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; font-weight: bold; display: flex; justify-content: center; align-items: center; padding-bottom: 2px; }
+.tpe-machine-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #2c3e50; }
+
+.tpe-device { background: #263238; width: 240px; padding: 20px; border-radius: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); display: flex; flex-direction: column; align-items: center; position: relative; z-index: 20; }
+.tpe-brand { color: #78909c; font-weight: bold; margin-bottom: 10px; font-size: 0.8em; letter-spacing: 1px; width: 100%; text-align: center;}
+.tpe-screen { background: #c5e1a5; width: 90%; height: 50px; border: 2px solid #37474f; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: monospace; font-weight: bold; color: #1b5e20; margin-bottom: 15px; text-align: center; }
+.tpe-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+.tpe-keypad button { padding: 10px; font-weight: bold; border-radius: 4px; border: none; cursor: pointer; background: #eceff1; }
+.tpe-keypad button:active { background: #bdc3c7; transform: translateY(2px); }
+.k-red { background: #ef5350 !important; color: white; }
+.k-grn { background: #66bb6a !important; color: white; }
+
+.tpe-slot-wrapper { width: 100%; height: 15px; background: #101518; margin-top: 15px; position: relative; border-bottom: 2px solid #546e7a; border-radius: 0 0 10px 10px; z-index: 25; overflow: visible; }
+.tpe-card { width: 60px; height: 90px; background: #1e3c72; border-radius: 4px; position: absolute; bottom: -150px; left: 50%; transform: translateX(-50%); transition: bottom 0.6s cubic-bezier(0.25, 1, 0.5, 1); display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 5; }
+.tpe-card.inserted { bottom: -70px; }
+.tpe-chip { width: 15px; height: 12px; background: gold; margin-top: 15px; border-radius: 2px; }
+.tpe-visa { color: white; font-size: 10px; font-weight: bold; margin-top: auto; margin-bottom: 5px; }
+.btn-insert { padding: 10px 20px; background: #f39c12; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #d35400; z-index: 30; transition: transform 0.1s; }
+.btn-insert:active { transform: translateY(4px); box-shadow: none; }
+
+/* --- NOUVEAU STYLE US7 : ECRAN POMPE PRO --- */
+
+/* --- NOUVEAU STYLE US7 v2 : ECRAN POMPE PRO (Bleu/Blanc) --- */
+
+.pump-grid {
+    display: flex;
+    width: 100%;
+    padding: 20px; /* Un peu moins de padding */
+    gap: 20px;
+    box-sizing: border-box;
+    background-color: #f4f7f6;
+    border-radius: 15px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    /* Flexibilité */
+    flex: 1; /* Prend l'espace disponible mais laisse de la place aux boutons */
+    min-height: 0; /* Important pour le scroll/flex */
+}
+
+/* Colonne Gauche */
+.pump-stats {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.label-box {
+    /* Changement couleur : Bleu marine pro */
+    background: #1a365d;
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    width: 280px;
+    font-size: 20px;
+    font-weight: 500;
+    color: white; /* Texte blanc */
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.value-oval {
+    /* Changement couleur : Blanc pur avec bordure bleue */
+    background: #ffffff;
+    border: 2px solid #1a365d;
+    border-radius: 50px;
+    padding: 15px 10px;
+    width: 180px;
+    font-size: 24px; /* Un peu plus gros */
+    font-weight: 800;
+    color: #1a365d; /* Texte bleu */
+    text-align: center;
+    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Colonne Droite */
+.pump-type {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.fuel-type-box {
+    background: #ffffff;
+    border: 2px solid #1a365d;
+    border-radius: 12px;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    padding: 10px; /* Réduit un peu */
+}
+
+/* --- ZONE MESSAGE DÉDIÉE (NOUVEAU) --- */
+/* Une zone fixe entre la grille et les boutons pour le texte */
+.message-zone {
+    height: 60px; /* Hauteur fixe pour éviter que ça saute */
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin: 10px 0;
+}
+
+.text-reservoir {
+    color: #c0392b;
+    font-weight: 900;
+    font-size: 1.4em;
+    text-transform: uppercase;
+    background: #fadbd8;
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 2px solid #c0392b;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* --- CORRECTION BOUTONS --- */
+.actions-container {
+    position: static; /* On enlève le absolute qui posait problème */
+    width: 100%;
+    display: flex;
+    justify-content: center; /* Centrage horizontal */
+    gap: 15px;
+    padding-bottom: 20px; /* Marge du bas */
+    margin-top: auto; /* Pousse vers le bas si il reste de la place */
+}
+
+/* Style des boutons (inchangé mais ajusté pour la taille) */
+.btn-action-pump {
+    padding: 15px 20px; /* Un peu moins haut */
+    font-size: 16px;    /* Texte lisible */
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+}
+.btn-action-pump:active { transform: scale(0.98); }
+.btn-action-pump:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+
+.btn-servir { background: #27ae60; color: white; flex: 2; } 
+.btn-ranger { background: #c0392b; color: white; flex: 1.5; } 
+.btn-test { background: #f39c12; color: white; flex: 1; font-size: 12px; }
+
+/* --- US8 : STYLES DU REÇU (Copie conforme de la caisse) --- */
+.receipt-container {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); z-index: 2000;
+    display: flex; justify-content: center; align-items: flex-start; padding-top: 50px;
+}
+
+.receipt-paper-anim {
+    width: 300px; background: #fff; padding: 20px;
+    font-family: 'Courier New', monospace; color: #000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform: translateY(-600px); /* Cache le ticket en haut */
+}
+
+.anim-print {
+    animation: printSlide 2s forwards ease-out;
+}
+
+@keyframes printSlide {
+    0% { transform: translateY(-600px); }
+    100% { transform: translateY(20px); }
+}
+
+.r-logo { text-align: center; font-weight: bold; font-size: 1.5em; margin-bottom: 10px; }
+.r-header { text-align: center; font-size: 0.9em; margin-bottom: 10px; }
+.r-dashed { border-top: 1px dashed #000; margin: 10px 0; }
+.r-item { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 5px; }
+.r-total { font-size: 1.2em; font-weight: bold; text-align: right; margin-top: 10px; }
+.r-mode { font-size: 0.9em; text-align: right; }
+.r-footer { text-align: center; margin-top: 20px; font-size: 0.8em; }
+.r-barcode { font-size: 2em; text-align: center; margin-top: 10px; letter-spacing: 5px; }
+
+/* ========================================= */
+/* --- GLOBALS (Design Borne Tactile) --- */
+/* ========================================= */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #2c3e50;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.kiosk-bezel {
+    border: 15px solid #1a252f;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.1);
+}
+
+.screen {
+    width: 800px;
+    height: 600px;
+    min-height: 600px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #e6f3ff 0%, #cce5ff 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+}
+
+.footer {
+    background-color: #1a365d;
+    color: white;
+    text-align: center;
+    padding: 15px 0;
+    font-size: 14px;
+    font-weight: 500;
+    width: 100%;
+}
+
+.titre-service {
+    font-size: 32px;
+    color: #1a365d;
+    font-weight: 600;
+    margin-bottom: 40px;
+}
+
+/* --- US8 : STYLES DU REÇU --- */
+.receipt-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 50px;
+}
+
+.receipt-paper-anim {
+    width: 300px;
+    background: #fff;
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+    color: #000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform: translateY(-600px);
+}
+
+.anim-print {
+    animation: printSlide 2s forwards ease-out;
+}
+
+@keyframes printSlide {
+    0% { transform: translateY(-600px); }
+    100% { transform: translateY(20px); }
+}
+
+.r-logo { text-align: center; font-weight: bold; font-size: 1.5em; margin-bottom: 10px; }
+.r-header { text-align: center; font-size: 0.9em; margin-bottom: 10px; }
+.r-dashed { border-top: 1px dashed #000; margin: 10px 0; }
+.r-item { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 5px; }
+.r-total { font-size: 1.2em; font-weight: bold; text-align: right; margin-top: 10px; }
+.r-mode { font-size: 0.9em; text-align: right; }
+.r-footer { text-align: center; margin-top: 20px; font-size: 0.8em; }
+.r-barcode { font-size: 1.5em; text-align: center; margin-top: 10px; letter-spacing: 3px; }
+
+.hidden { display: none !important; }
+
+/* --- AUTRES STYLES POMPE --- */
+.pump-grid { display: flex; width: 100%; gap: 20px; background: #f4f7f6; padding: 20px; border-radius: 15px; flex: 1; }
+.pump-stats { flex: 2; display: flex; flex-direction: column; gap: 20px; }
+.stat-row { display: flex; align-items: center; justify-content: space-between; }
+.label-box { background: #1a365d; color: white; padding: 15px; width: 250px; border-radius: 8px; text-align: center; }
+.value-oval { background: #fff; border: 2px solid #1a365d; border-radius: 50px; padding: 15px; width: 150px; text-align: center; font-weight: bold; font-size: 1.2em; }
+.fuel-type-box { flex: 1; background: #fff; border: 2px solid #1a365d; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.big-fuel-name { font-size: 2em; font-weight: 900; color: #c0392b; margin-top: 15px; }
+.message-zone { height: 60px; margin: 10px 0; display: flex; align-items: center; }
+.text-reservoir { color: #c0392b; font-weight: bold; font-size: 1.4em; background: #fadbd8; padding: 10px 20px; border-radius: 50px; border: 2px solid #c0392b; }
+.actions-container { width: 100%; display: flex; gap: 15px; padding-bottom: 10px; }
+.btn-action-pump { flex: 1; padding: 15px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; color: white; }
+.btn-servir { background: #27ae60; }
+.btn-ranger { background: #c0392b; }
+.btn-test { background: #f39c12; }
+.modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+.modal-box { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); text-align: center; border-top: 8px solid #1a365d; }

@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-lint:
+    name: Lint syntaxe PHP 8.3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - name: Verifier tous les fichiers PHP (php -l)
+        run: |
+          find code tests -name "*.php" -print0 | xargs -0 -n1 php -l
+
+  integration-mariadb:
+    name: Tests integration & API MariaDB
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: flowstation
+          MARIADB_USER: flowstation
+          MARIADB_PASSWORD: flowstation
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: flowstation
+      DB_USER: flowstation
+      DB_PASS: flowstation
+      APP_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql
+          coverage: none
+      - name: Importer sql/BDD.sql
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends mariadb-client
+          mariadb --protocol=tcp -h 127.0.0.1 -u flowstation -pflowstation flowstation < sql/BDD.sql
+      - name: Executer smoke test DB
+        run: php tests/smoke.php
+      - name: Tester endpoints HTTP & API JSON
+        run: |
+          php -S 127.0.0.1:8089 -t code > /tmp/php.log 2>&1 &
+          PID=$!
+          sleep 2
+          curl -fsS http://127.0.0.1:8089/index.php | grep -q "ERP 4E"
+          curl -fsS http://127.0.0.1:8089/login.php | grep -q "Identification"
+          curl -fsS http://127.0.0.1:8089/api/get_carburants.php | grep -q "SP95"
+          curl -fsS http://127.0.0.1:8089/api/get_produits.php | grep -q "libelle"
+          curl -fsS http://127.0.0.1:8089/api/get_pompes.php | grep -q "stock_max"
+          kill $PID
+
+  docker:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image Docker
+        run: docker build -t flowstation-erp:ci .

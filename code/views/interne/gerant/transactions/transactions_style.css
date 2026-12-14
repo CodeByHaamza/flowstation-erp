@@ -1,0 +1,129 @@
+/* code/views/interne/gerant/transactions/transactions_style.css */
+body { 
+    font-family: 'Segoe UI', sans-serif; 
+    margin: 0; padding: 15px; 
+    background: #f4f6f9; color: #333; 
+}
+
+.header-bar { 
+    display: flex; justify-content: space-between; align-items: center; 
+    margin-bottom: 20px; 
+    padding-bottom: 10px;
+    border-bottom: 2px solid #bdc3c7;
+}
+.header-bar h2 { margin: 0; color: #2c3e50; font-size: 1.5em; }
+
+.releves-list { display: flex; flex-direction: column; gap: 20px; padding-bottom: 20px;}
+
+.releve-card { 
+    background: white; border-radius: 8px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+    border-left: 6px solid #bdc3c7; overflow: hidden; 
+    cursor: pointer; transition: 0.2s;
+}
+.releve-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+.releve-card.pending { border-left-color: #f39c12; }
+.releve-card.validated { border-left-color: #27ae60; opacity: 0.85; }
+
+.card-header { 
+    display: flex; justify-content: space-between; align-items: center; 
+    background: #ecf0f1; padding: 12px 20px; 
+}
+.card-header h3 { margin: 0; font-size: 1.2em; color: #2c3e50; }
+
+.badge { padding: 5px 10px; border-radius: 20px; font-size: 0.85em; font-weight: bold; color: white; }
+.badge.pending { background: #f39c12; }
+.badge.validated { background: #27ae60; }
+
+.card-body { padding: 20px; display: flex; gap: 30px; align-items: center; }
+
+.summary-box { 
+    flex: 1; display: flex; flex-direction: column; gap: 15px;
+    border-right: 2px dashed #ecf0f1; padding-right: 20px; 
+}
+.sum-item { display: flex; align-items: center; gap: 15px; }
+.sum-title { margin: 0; font-size: 0.9em; color: #7f8c8d; text-transform: uppercase; font-weight: bold;}
+.sum-val { margin: 0; font-size: 1.3em; font-weight: 900; color: #2c3e50; }
+.total-eur { color: #27ae60; font-size: 1.6em; }
+
+.energies-box { flex: 2; }
+.energies-box h4 { margin: 0 0 15px 0; color: #34495e; font-size: 1em; }
+.energies-list { display:flex; flex-direction: column; gap: 8px;}
+
+.energy-row { 
+    display: flex; justify-content: space-between; 
+    padding: 8px 10px; background: #f8f9fa; border-radius: 5px;
+}
+.e-name { font-weight: bold; color: #2c3e50; width: 40%; }
+.e-vol { color: #8e44ad; width: 30%; text-align: right; font-weight: bold;}
+.e-prix { color: #16a085; width: 30%; text-align: right; font-weight: bold;}
+
+.card-footer { padding: 12px 20px; background: #fdfdfd; text-align: right; border-top: 1px solid #ecf0f1; }
+
+.btn-valider { 
+    background: #27ae60; color: white; border: none; padding: 10px 25px; 
+    border-radius: 4px; font-size: 1em; cursor: pointer; font-weight: bold;
+    transition: 0.2s;
+}
+.btn-valider:hover { background: #219653; transform: scale(1.02); }
+
+.empty-msg { text-align: center; color: #95a5a6; padding: 40px; font-size: 1.2em; }
+
+/* === NOUVEAU : MODALES === */
+.modal-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; 
+}
+.hidden { display: none !important; }
+
+.modal-box {
+    background: white; border-radius: 8px; 
+    border: 2px solid #3498db; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    display: flex; flex-direction: column;
+}
+
+.confirm-box { width: 350px; padding: 20px; text-align: center; }
+
+.details-box { 
+    width: 600px; max-width: 90vw; max-height: 85vh; 
+}
+
+.modal-header { 
+    display: flex; justify-content: space-between; align-items: center; 
+    border-bottom: 2px solid #ecf0f1; padding: 15px 20px; background: #fdfdfd;
+}
+.modal-header h3 { margin: 0; color: #1a365d; font-size: 1.2em; }
+
+.btn-close-modal { 
+    background: #e74c3c; color: white; border: none; width: 30px; height: 30px; 
+    border-radius: 50%; font-weight: bold; cursor: pointer; font-size: 1.2em;
+}
+
+.transactions-list {
+    padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f4f6f9;
+}
+
+/* Design des transactions calqué sur la vue employé */
+.trans-item {
+    border: 1px solid #ecf0f1; border-radius: 6px; padding: 12px;
+    background: #fff; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+.trans-top {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px dashed #bdc3c7; padding-bottom: 5px;
+}
+.trans-time { font-weight: bold; color: #2c3e50; }
+.trans-type { color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em; font-weight: bold; }
+.trans-price { font-weight: 900; color: #27ae60; font-size: 1.1em; }
+.trans-details { font-size: 0.9em; color: #7f8c8d; font-style: italic; }
+
+/* Boutons Modales */
+.btn-valider-action { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+.btn-cancel { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+/* --- RENDRE TOUTES LES MODALES SCROLLABLES --- */
+.modal-box, .modal-content {
+    max-height: 90vh; /* La modale ne dépassera jamais 90% de la hauteur de l'écran/onglet */
+    overflow-y: auto; /* Ajoute une barre de défilement vertical automatique si ça dépasse */
+    overflow-x: hidden; /* Évite les barres de défilement horizontal disgracieuses */
+}

@@ -1,0 +1,147 @@
+/* code/views/employe/scan_style.css */
+body { font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+
+.caisse-interface {
+    width: 100%; height: 100%;
+    background-color: #e3f2fd;
+    border: 3px solid #34495e;
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+}
+
+.main-content { display: flex; gap: 15px; flex: 1; overflow: hidden; }
+
+.panier-container { flex: 2; border: 2px solid #bdc3c7; background: #fff; display: flex; flex-direction: column; border-radius: 5px; overflow: hidden; }
+
+/* --- ALIGNEMENT PARFAIT DU PANIER (GRID) --- */
+.panier-header, .product-row {
+    display: grid;
+    /* 5 colonnes : Nom (prend l'espace restant) | Prix (70px) | Sel. (40px) | Qté (80px) | Poubelle (40px) */
+    grid-template-columns: 1fr 70px 40px 80px 40px; 
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+}
+
+.panier-header { 
+    background: #ecf0f1; 
+    border-bottom: 2px solid #bdc3c7; 
+    padding: 10px 15px; 
+    font-weight: bold; 
+    font-size: 0.9em; 
+}
+
+.panier-body { 
+    flex: 1; 
+    overflow-y: auto; 
+    background: #fff; 
+}
+
+.product-row { 
+    padding: 10px 15px; 
+    border-bottom: 1px solid #eee; 
+    font-size: 1em; 
+}
+.product-row:hover { background: #f0f8ff; }
+.product-row.deselected { opacity: 0.6; background: #f5f5f5; }
+
+/* Alignement du texte à l'intérieur des colonnes */
+.col-name { text-align: left; }
+.col-price { text-align: right; font-weight: bold; color: #2c3e50; }
+.col-check { text-align: center; }
+.col-qty { text-align: center; }
+.col-del { text-align: center; }
+
+/* Ajustement du champ quantité */
+.product-row input[type="number"] { 
+    width: 50px; 
+    padding: 5px; 
+    text-align: center; 
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+}
+
+.btn-trash { background: none; border: none; color: #e74c3c; cursor: pointer; padding: 5px; border-radius: 50%; }
+
+.actions-container { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 5px; }
+.spacer { flex: 1; }
+
+.btn-maquette { border: none; border-radius: 6px; padding: 10px; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); text-transform: uppercase; font-size: 0.9em;}
+.btn-maquette:active { transform: translateY(2px); box-shadow: none; }
+.blue { background: #3498db; } .green { background: #27ae60; font-size: 1.1em; padding: 15px; } .red { background: #e74c3c; } .orange { background: #e67e22; }
+
+.footer-caisse { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #bdc3c7; }
+.total-box { display: flex; border: 3px solid #34495e; background: #fff; border-radius: 8px; overflow: hidden; }
+.total-box .lbl { padding: 10px; background: #ecf0f1; font-weight: bold; font-size: 1.2em; }
+.total-box .val { padding: 10px; background: #81c784; font-weight: bold; font-size: 1.2em; min-width: 100px; text-align: right; color: #1b5e20; }
+
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 999; }
+.hidden { display: none; }
+.modal-content { background: white; border-radius: 10px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.input-style { width: 300px; border-top: 5px solid #3498db; }
+.modal-header-blue { background: #3498db; color: white; padding: 10px; position: relative; font-weight: bold; }
+.close-x { position: absolute; right: 10px; top: 8px; background: none; border: none; color: white; font-size: 1.2em; cursor: pointer; }
+.modal-body-blue { padding: 20px; background: #ecf0f1; display: flex; gap: 10px; }
+#manual-code-input { padding: 10px; font-size: 1.2em; border: 1px solid #ccc; width: 60%; text-align: center; }
+.btn-validate { background: #27ae60; color: white; border: none; width: 50px; font-size: 1.2em; border-radius: 5px; cursor: pointer; }
+
+.fuel-modal-style { width: 400px; border-top: 5px solid #e67e22; }
+.modal-header-orange { background: #e67e22; color: white; padding: 10px; position: relative; font-weight: bold; }
+.fuel-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.fuel-select, .big-input { padding: 10px; font-size: 1.1em; border: 1px solid #ddd; border-radius: 5px; width: 100%; box-sizing: border-box; }
+.btn-orange-full { width: 100%; padding: 15px; margin-top: 10px; }
+
+/* --- STYLES IMPRESSION TICKET DEPUIS SCAN --- */
+.receipt-container { 
+    position: fixed; bottom: 0; right: 20px; width: 300px; height: 100vh; 
+    pointer-events: none; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; 
+}
+.receipt-container.hidden { display: none; }
+.receipt-paper-anim { 
+    background: white; width: 100%; padding: 20px; color: black; 
+    font-family: monospace; font-size: 12px; transform: translateY(100%); 
+    transition: transform 2s ease-out; border: 1px solid #ccc; 
+    border-top: 3px dashed #999; box-shadow: 0 -5px 15px rgba(0,0,0,0.2); 
+}
+.receipt-paper-anim.anim-print { transform: translateY(0); } /* Animation du ticket qui sort */
+
+.r-logo { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 5px; }
+.r-header { text-align: center; margin-bottom: 15px; }
+.r-dashed { text-align: center; margin: 10px 0; }
+.r-total { font-weight: bold; font-size: 14px; text-align: right; }
+.r-mode { text-align: right; margin-top: 5px; }
+.r-footer { text-align: center; margin-top: 20px; font-style: italic; }
+.r-barcode { text-align: center; font-size: 20px; margin-top: 10px; }
+
+@media print {
+    body * { visibility: hidden; }
+    #printable-area, #printable-area * { visibility: visible; }
+    #printable-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: none; transform: none; }
+}
+
+/* --- STYLE HISTORIQUE DES SUPPRESSIONS --- */
+#btn-historique:hover { color: #fff !important; }
+
+.historique-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed #ccc;
+    font-size: 0.9em;
+    color: #7f8c8d;
+    display: flex;
+    justify-content: space-between;
+}
+
+.historique-item:last-child {
+    border-bottom: none;
+}
+
+.historique-vide {
+    text-align: center;
+    color: #95a5a6;
+    font-style: italic;
+    padding: 20px 10px;
+}

@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowStation ERP — Documentation Technique — Groupe 4B</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&family=Source+Code+Pro:wght@400;600&display=swap');
+
+  /* ─── RESET & BASE ─────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-deep:   #0d2b5e;
+    --blue-mid:    #1a4a9c;
+    --blue-light:  #3a7bd5;
+    --blue-pale:   #d6e4f7;
+    --blue-ghost:  #eef4fc;
+    --accent:      #e8a020;
+    --text-dark:   #1a1a2e;
+    --text-mid:    #3a3a5c;
+    --text-light:  #6b7280;
+    --white:       #ffffff;
+    --border:      #c8d8ee;
+    --code-bg:     #f0f4fa;
+
+    --font-body:   'Source Sans 3', sans-serif;
+    --font-serif:  'Libre Baskerville', serif;
+    --font-mono:   'Source Code Pro', monospace;
+
+    --page-w: 210mm;
+    --page-h: 297mm;
+    --margin-v: 22mm;
+    --margin-h: 20mm;
+    --footer-h: 14mm;
+  }
+
+  html { 
+    font-size: 10.5pt; 
+    /* Force l'impression des couleurs d'arrière plan */
+    -webkit-print-color-adjust: exact !important; 
+    print-color-adjust: exact !important; 
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--text-dark);
+    background: #ccc;
+    line-height: 1.65;
+  }
+
+  /* ─── PAGE LAYOUT ──────────────────────────────────────── */
+  .page {
+    width: var(--page-w);
+    min-height: var(--page-h);
+    background: var(--white);
+    margin: 8mm auto;
+    padding: var(--margin-v) var(--margin-h) calc(var(--footer-h) + 10mm);
+    position: relative;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    page-break-after: always;
+    overflow: hidden; /* Empêche les éléments de déborder physiquement de la page */
+  }
+
+  /* ─── FOOTER ───────────────────────────────────────────── */
+  .page-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--footer-h);
+    background: var(--blue-deep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--margin-h);
+    font-family: var(--font-body);
+    font-size: 8pt;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 0.04em;
+  }
+  .page-footer .footer-project { font-weight: 600; color: var(--white); }
+  .page-footer .footer-page { 
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    padding: 1px 8px;
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* ─── COVER PAGE ───────────────────────────────────────── */
+  #cover {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cover-header {
+    background: var(--blue-deep);
+    padding: 14mm var(--margin-h) 10mm;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-header::before {
+    content: '';
+    position: absolute;
+    top: -30mm; right: -20mm;
+    width: 90mm; height: 90mm;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .cover-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20mm; left: 30mm;
+    width: 60mm; height: 60mm;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .cover-institute {
+    font-family: var(--font-body);
+    font-size: 8.5pt;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2mm;
+  }
+  .cover-degree {
+    font-family: var(--font-body);
+    font-size: 10pt;
+    font-weight: 300;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.05em;
+  }
+
+  .cover-hero {
+    background: linear-gradient(135deg, var(--blue-mid) 0%, var(--blue-light) 100%);
+    padding: 18mm var(--margin-h) 14mm;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 8mm,
+      rgba(255,255,255,0.025) 8mm, rgba(255,255,255,0.025) 9mm
+    );
+  }
+  .cover-fuel-icon {
+    font-size: 28pt;
+    margin-bottom: 5mm;
+    display: block;
+    position: relative;
+  }
+  .cover-project-name {
+    font-family: var(--font-serif);
+    font-size: 30pt;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  .cover-subtitle {
+    font-family: var(--font-body);
+    font-size: 13pt;
+    font-weight: 300;
+    color: rgba(255,255,255,0.75);
+    margin-top: 3mm;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .cover-subtitle span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .cover-badge-row {
+    background: var(--blue-deep);
+    padding: 5mm var(--margin-h);
+    display: flex;
+    gap: 3mm;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--blue-light);
+  }
+  .cover-badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    padding: 1.5mm 3.5mm;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+
+  .cover-body {
+    padding: 10mm var(--margin-h) 10mm;
+    background: var(--white);
+    flex: 1;
+  }
+
+  .cover-description {
+    font-size: 10.5pt;
+    color: var(--text-mid);
+    line-height: 1.7;
+    margin-bottom: 8mm;
+    padding: 5mm 6mm;
+    background: var(--blue-ghost);
+    border-left: 3px solid var(--blue-light);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+    margin-bottom: 8mm;
+  }
+  .cover-meta-box {
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    padding: 5mm 6mm;
+  }
+  .cover-meta-box h4 {
+    font-family: var(--font-body);
+    font-size: 7.5pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue-mid);
+    font-weight: 700;
+    margin-bottom: 3mm;
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+  }
+  .cover-meta-box ul {
+    list-style: none;
+    font-size: 9.5pt;
+    color: var(--text-dark);
+    line-height: 1.8;
+  }
+  .cover-meta-box ul li { display: flex; justify-content: space-between; }
+  .cover-meta-box ul li span { color: var(--text-light); font-size: 8.5pt; }
+
+  .cover-team-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin-bottom: 6mm;
+    table-layout: fixed; /* Force le respect des largeurs de colonnes définies ci-dessous */
+  }
+  .cover-team-table thead tr {
+    background: var(--blue-deep);
+    color: var(--white);
+  }
+  .cover-team-table thead th {
+    padding: 3mm 4mm;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    font-size: 8.5pt;
+  }
+
+  /* ─── CORRECTION DES COLONNES POUR STACY (ET LE PDF) ─── */
+  /* Target specific columns to set fixed widths, preventing clipping in column 2 */
+  .cover-team-table thead th:nth-child(1),
+  .cover-team-table tbody td:nth-child(1) {
+    width: 45mm; /* Role column - long badge name needs space */
+  }
+
+  .cover-team-table thead th:nth-child(2),
+  .cover-team-table tbody td:nth-child(2) {
+    width: 50mm; /* Name column - ensure Stacy Dode is fully visible */
+  }
+
+  /* Column 3 naturellement flexible, prend le reste de la place et force le retour à la ligne si besoin */
+
+  .cover-team-table tbody tr:nth-child(even) { background: var(--blue-ghost); }
+  .cover-team-table tbody td { padding: 2.5mm 4mm; border-bottom: 1px solid var(--border); }
+  .cover-team-table .role-badge {
+    background: var(--blue-pale);
+    color: var(--blue-deep);
+    font-weight: 700;
+    font-size: 7.5pt;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .cover-year-strip {
+    background: var(--blue-deep);
+    color: rgba(255,255,255,0.7);
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-align: center;
+    padding: 3mm;
+    position: absolute;
+    bottom: var(--footer-h);
+    left: 0; right: 0;
+  }
+  .cover-year-strip strong { color: var(--white); }
+
+  /* ─── TOC PAGE ─────────────────────────────────────────── */
+  .toc-header {
+    border-bottom: 3px solid var(--blue-deep);
+    padding-bottom: 4mm;
+    margin-bottom: 8mm;
+  }
+  .toc-header h1 {
+    font-family: var(--font-serif);
+    font-size: 20pt;
+    color: var(--blue-deep);
+    font-weight: 700;
+  }
+  .toc-header p {
+    font-size: 9pt;
+    color: var(--text-light);
+    margin-top: 1mm;
+  }
+
+  .toc-part {
+    margin-bottom: 6mm;
+  }
+  .toc-part-title {
+    font-family: var(--font-body);
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue-light);
+    padding: 2mm 0;
+    border-bottom: 1px solid var(--blue-pale);
+    margin-bottom: 2mm;
+  }
+  .toc-entry {
+    display: flex;
+    align-items: baseline;
+    padding: 1.2mm 0 1.2mm 3mm;
+    font-size: 10pt;
+    color: var(--text-dark);
+  }
+  .toc-entry.level2 { padding-left: 9mm; font-size: 9.5pt; color: var(--text-mid); }
+  .toc-entry .toc-num {
+    min-width: 8mm;
+    font-weight: 700;
+    color: var(--blue-mid);
+    font-family: var(--font-mono);
+    font-size: 8.5pt;
+  }
+  .toc-entry .toc-title { flex: 1; }
+  .toc-entry .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted var(--border);
+    margin: 0 3mm;
+    position: relative;
+    top: -2px;
+  }
+  .toc-entry .toc-page {
+    min-width: 8mm;
+    text-align: right;
+    font-weight: 700;
+    color: var(--blue-deep);
+    font-family: var(--font-mono);
+    font-size: 9pt;
+  }
+
+  /* ─── CONTENT PAGES ─────────────────────────────────────── */
+  .page-content-header {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    margin-bottom: 7mm;
+    padding-bottom: 4mm;
+    border-bottom: 2.5px solid var(--blue-deep);
+  }
+  .page-content-header .chapter-num {
+    background: var(--blue-deep);
+    color: var(--white);
+    font-family: var(--font-serif);
+    font-size: 14pt;
+    font-weight: 700;
+    width: 12mm; height: 12mm;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .page-content-header h1 {
+    font-family: var(--font-serif);
+    font-size: 17pt;
+    color: var(--blue-deep);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .page-content-header p {
+    font-size: 9pt;
+    color: var(--text-light);
+    margin-top: 1mm;
+  }
+
+  /* ─── TYPOGRAPHY ─────────────────────────────────────────── */
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 13pt;
+    color: var(--blue-deep);
+    font-weight: 700;
+    margin: 7mm 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1.5px solid var(--blue-pale);
+    display: flex;
+    align-items: center;
+    gap: 2.5mm;
+    page-break-after: avoid; /* Évite qu'un titre soit seul en bas de page */
+  }
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 14px;
+    background: var(--blue-light);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  h3 {
+    font-family: var(--font-body);
+    font-size: 11pt;
+    color: var(--blue-mid);
+    font-weight: 700;
+    margin: 5mm 0 2mm;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-family: var(--font-body);
+    font-size: 10pt;
+    color: var(--text-dark);
+    font-weight: 700;
+    margin: 4mm 0 1.5mm;
+    page-break-after: avoid;
+  }
+  p { margin-bottom: 3mm; font-size: 10.5pt; line-height: 1.7; }
+
+  /* ─── CALLOUT / INFO BOX ─────────────────────────────────── */
+  .callout {
+    border-radius: 5px;
+    padding: 4mm 5mm;
+    margin: 5mm 0;
+    font-size: 10pt;
+    line-height: 1.6;
+    display: flex;
+    gap: 3mm;
+    align-items: flex-start;
+    page-break-inside: avoid; /* Ne pas couper un bloc info en deux */
+  }
+  .callout-icon { font-size: 12pt; flex-shrink: 0; margin-top: 1px; }
+  .callout.info    { background: var(--blue-ghost); border-left: 3px solid var(--blue-light); }
+  .callout.warning { background: #fffbeb; border-left: 3px solid #f59e0b; }
+  .callout.success { background: #f0fdf4; border-left: 3px solid #22c55e; }
+  .callout.danger  { background: #fef2f2; border-left: 3px solid #ef4444; }
+
+  /* ─── TABLES ─────────────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4mm 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid; /* Empêche les tableaux d'être coupés à l'impression */
+  }
+  thead tr { background: var(--blue-deep); color: var(--white); }
+  thead th {
+    padding: 2.5mm 3.5mm;
+    text-align: left;
+    font-weight: 600;
+    font-size: 9pt;
+    letter-spacing: 0.04em;
+  }
+  tbody tr:nth-child(even) { background: var(--blue-ghost); }
+  tbody td { padding: 2mm 3.5mm; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .td-badge {
+    display: inline-block;
+    background: var(--blue-pale);
+    color: var(--blue-deep);
+    font-size: 7.5pt;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .td-badge.green { background: #d1fae5; color: #065f46; }
+  .td-badge.orange { background: #fef3c7; color: #92400e; }
+  .td-badge.red { background: #fee2e2; color: #991b1b; }
+
+  /* ─── CODE BLOCKS ────────────────────────────────────────── */
+  pre {
+    background: #1e2a3a;
+    color: #cdd3de;
+    border-radius: 5px;
+    padding: 4mm 5mm;
+    margin: 3mm 0;
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    line-height: 1.6;
+    overflow-x: auto;
+    border-left: 3px solid var(--blue-light);
+    page-break-inside: avoid;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 8.5pt;
+    background: var(--code-bg);
+    padding: 0.5px 3px;
+    border-radius: 3px;
+    color: var(--blue-mid);
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .kw  { color: #7eb8f7; }
+  .fn  { color: #79c0ff; }
+  .str { color: #a5d6a7; }
+  .cmt { color: #768390; font-style: italic; }
+  .var { color: #e3b341; }
+  .op  { color: #f47067; }
+  .num { color: #79c0ff; }
+
+  /* ─── LISTS ──────────────────────────────────────────────── */
+  ul, ol { margin: 2mm 0 3mm 5mm; }
+  li { margin-bottom: 1.5mm; font-size: 10.5pt; line-height: 1.6; }
+  ul li::marker { color: var(--blue-light); }
+
+  /* ─── SECTION DIVIDER ─────────────────────────────────────── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--blue-pale), transparent);
+    margin: 6mm 0;
+  }
+
+  /* ─── FLOW DIAGRAM ──────────────────────────────────────── */
+  .flow-diagram {
+    background: var(--blue-ghost);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 5mm;
+    margin: 4mm 0;
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    color: var(--text-dark);
+    line-height: 1.8;
+    white-space: pre;
+    page-break-inside: avoid;
+  }
+
+  /* ─── ARCHITECTURE BLOCK ────────────────────────────────── */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    margin: 4mm 0;
+    page-break-inside: avoid;
+  }
+  .arch-card {
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .arch-card-header {
+    background: var(--blue-mid);
+    color: var(--white);
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 2mm 3mm;
+    letter-spacing: 0.05em;
+  }
+  .arch-card-body {
+    padding: 3mm;
+    font-size: 8.5pt;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .arch-card-body ul { margin: 0; padding-left: 3mm; }
+  .arch-card-body li { margin-bottom: 0.5mm; font-size: 8.5pt; }
+
+  /* ─── JEUX D'ESSAIS ─────────────────────────────────────── */
+  .test-case {
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    margin: 4mm 0;
+    overflow: hidden;
+    page-break-inside: avoid; /* Crucial pour les tests ! */
+  }
+  .test-case-header {
+    background: var(--blue-pale);
+    padding: 2.5mm 4mm;
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    border-bottom: 1px solid var(--border);
+  }
+  .test-case-id {
+    background: var(--blue-deep);
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 1px 5mm;
+    border-radius: 3px;
+  }
+  .test-case-title {
+    font-weight: 700;
+    font-size: 10pt;
+    color: var(--blue-deep);
+  }
+  .test-status {
+    margin-left: auto;
+    font-size: 8pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .test-status.ok     { background: #d1fae5; color: #065f46; }
+  .test-status.nok    { background: #fee2e2; color: #991b1b; }
+  .test-status.warn   { background: #fef3c7; color: #92400e; }
+
+  .test-case-body { padding: 3mm 4mm; }
+  .test-row {
+    display: grid;
+    grid-template-columns: 28mm 1fr 1fr;
+    gap: 2mm;
+    font-size: 9pt;
+    padding: 1.5mm 0;
+    border-bottom: 1px solid var(--blue-ghost);
+    align-items: start;
+  }
+  .test-row:last-child { border-bottom: none; }
+  .test-row .label { font-weight: 700; color: var(--text-light); font-size: 8pt; text-transform: uppercase; letter-spacing: 0.06em; }
+  .test-row .input-val { font-family: var(--font-mono); font-size: 8.5pt; color: var(--blue-mid); }
+  .test-row .result-val { font-family: var(--font-mono); font-size: 8.5pt; color: #065f46; }
+  .test-row .result-val.fail { color: #991b1b; }
+
+  /* ─── PRINT MEDIA (CRÉATION DU PDF) ────────────────────── */
+  @media print {
+    html, body { 
+        background: #ffffff !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+    }
+    
+    .page {
+      margin: 0 !important;
+      padding: var(--margin-v) var(--margin-h) calc(var(--footer-h) + 10mm) !important;
+      box-shadow: none !important;
+      border: none !important;
+      width: 210mm !important;
+      min-height: 297mm !important;
+      page-break-after: always !important;
+      position: relative !important;
+    }
+    
+    @page { 
+        size: A4 portrait; 
+        margin: 0; /* Enlève les marges blanches du navigateur */
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="cover">
+
+  <div class="cover-header">
+    <div class="cover-institute">IUT Nice Côte d'Azur — Département Informatique</div>
+    <div class="cover-degree">Bachelor Universitaire de Technologie Informatique — 2<sup>e</sup> année</div>
+  </div>
+
+  <div class="cover-hero">
+    <span class="cover-fuel-icon">⛽</span>
+    <div class="cover-project-name">FlowStation ERP</div>
+    <div class="cover-subtitle">Réalisation &amp; <span>Documentation Technique</span></div>
+  </div>
+
+  <div class="cover-badge-row">
+    <span class="cover-badge">HTML5</span>
+    <span class="cover-badge">CSS3</span>
+    <span class="cover-badge">JavaScript</span>
+    <span class="cover-badge">PHP 8+</span>
+    <span class="cover-badge">MySQL</span>
+    <span class="cover-badge">PDO</span>
+    <span class="cover-badge">GitLab</span>
+    <span class="cover-badge">Scrum</span>
+    <span class="cover-badge">REST-like API</span>
+    <span class="cover-badge">S.A.É. S4.A.01</span>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-description">
+      Système de gestion ERP complet pour station-service, développé dans le cadre de la S.A.É. S4.A.01 (Situation d'Apprentissage et d'Évaluation). L'application couvre l'intégralité des opérations : caisse comptoir, automate 24/7, monitoring des pompes, gestion des stocks, cartes de fidélité CCE, relevés journaliers, incidents et bilan qualité.
+    </div>
+
+    <div class="cover-meta-grid">
+      <div class="cover-meta-box">
+        <h4>📌 Informations du projet</h4>
+        <ul>
+          <li>Contexte<span>S.A.É. S4.A.01</span></li>
+          <li>Groupe<span>Groupe 4B</span></li>
+          <li>Promotion<span>BUT2 Informatique</span></li>
+          <li>Année<span>2025 – 2026</span></li>
+          <li>Méthodologie<span>Agile / Scrum</span></li>
+          <li>Sprints<span>8 sprints documentés</span></li>
+        </ul>
+      </div>
+      <div class="cover-meta-box">
+        <h4>🛠️ Technologies principales</h4>
+        <ul>
+          <li>Frontend<span>HTML5, CSS3, JS Vanilla</span></li>
+          <li>Backend<span>PHP 8+ / PDO</span></li>
+          <li>Base de données<span>MySQL / MariaDB</span></li>
+          <li>Versionnement<span>Git / GitLab</span></li>
+          <li>Administration BDD<span>phpMyAdmin</span></li>
+          <li>Icônes<span>Font Awesome 6</span></li>
+        </ul>
+      </div>
+    </div>
+
+    
+  </div>
+
+  <div class="cover-year-strip">Année universitaire <strong>2025 – 2026</strong> — BUT2 Informatique — <strong>Groupe 4B</strong></div>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">Couverture</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="toc-header">
+    <h1>Table des matières</h1>
+    <p>FlowStation ERP — Documentation Technique Complète</p>
+  </div>
+
+  <div class="toc-part">
+    <div class="toc-part-title">Présentation générale</div>
+    <div class="toc-entry">
+      <span class="toc-num">1.</span>
+      <span class="toc-title">Introduction et contexte</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">3</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">1.1</span>
+      <span class="toc-title">Objectifs de la S.A.É.</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">3</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">1.2</span>
+      <span class="toc-title">Présentation de l'équipe et organisation Scrum</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">3</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">1.3</span>
+      <span class="toc-title">Outils et versionnement (GitLab)</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">3</span>
+    </div>
+  </div>
+
+  <div class="toc-part">
+    <div class="toc-part-title">Architecture &amp; Stack technique</div>
+    <div class="toc-entry">
+      <span class="toc-num">2.</span>
+      <span class="toc-title">Architecture de l'application</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">4</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">2.1</span>
+      <span class="toc-title">Les trois espaces applicatifs</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">4</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">2.2</span>
+      <span class="toc-title">Communication inter-modules (postMessage)</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">4</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">2.3</span>
+      <span class="toc-title">Stack technique détaillée</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">4</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">2.4</span>
+      <span class="toc-title">Structure des fichiers</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">5</span>
+    </div>
+  </div>
+
+  <div class="toc-part">
+    <div class="toc-part-title">Modules fonctionnels</div>
+    <div class="toc-entry">
+      <span class="toc-num">3.</span>
+      <span class="toc-title">Modules détaillés</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">6</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">3.1</span>
+      <span class="toc-title">Espace public (Caisse, Automate)</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">6</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">3.1.1</span>
+      <span class="toc-title">Objectifs des interfaces publiques</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">6</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">3.2</span>
+      <span class="toc-title">Espace employé</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">6</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">3.3</span>
+      <span class="toc-title">Espace gérant</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">6</span>
+    </div>
+  </div>
+
+  <div class="toc-part">
+    <div class="toc-part-title">Base de données &amp; flux de données</div>
+    <div class="toc-entry">
+      <span class="toc-num">4.</span>
+      <span class="toc-title">Base de données</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">7</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">4.1</span>
+      <span class="toc-title">Schéma et tables principales</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">7</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">4.2</span>
+      <span class="toc-title">Relations et flux de transaction</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">7</span>
+    </div>
+    <div class="toc-entry level2">
+      <span class="toc-num">4.3</span>
+      <span class="toc-title">Système CCE et réapprovisionnement automatique</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">8</span>
+    </div>
+  </div>
+
+  <div class="toc-part">
+    <div class="toc-part-title">Sécurité, Installation &amp; Tests</div>
+    <div class="toc-entry">
+      <span class="toc-num">5.</span>
+      <span class="toc-title">Sécurité</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">9</span>
+    </div>
+    <div class="toc-entry">
+      <span class="toc-num">6.</span>
+      <span class="toc-title">Installation et lancement</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">9</span>
+    </div>
+    <div class="toc-entry">
+      <span class="toc-num">7.</span>
+      <span class="toc-title">Jeux d'essais</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">10</span>
+    </div>
+    <div class="toc-entry">
+      <span class="toc-num">8.</span>
+      <span class="toc-title">Conclusion</span>
+      <span class="toc-dots"></span>
+      <span class="toc-page">11</span>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 2</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-content-header">
+    <div class="chapter-num">1</div>
+    <div>
+      <h1>Introduction et contexte</h1>
+      <p>Présentation du projet, de l'équipe et de l'organisation de travail</p>
+    </div>
+  </div>
+
+  <h2>1.1 Objectifs de la S.A.É.</h2>
+  <p>
+    La S.A.É. S4.A.01 (Situation d'Apprentissage et d'Évaluation) constitue l'un des projets majeurs du semestre 4 du Bachelor Universitaire de Technologie Informatique. Elle consiste à <strong>optimiser et étendre une application existante de gestion de station-service</strong>, en mettant l'accent sur trois axes fondamentaux.
+  </p>
+
+  <div class="arch-grid" style="grid-template-columns: repeat(3,1fr); margin: 4mm 0;">
+    <div class="arch-card">
+      <div class="arch-card-header">♿ Accessibilité</div>
+      <div class="arch-card-body">Interfaces utilisables par tous, conformité aux bonnes pratiques WCAG : contrastes, navigation clavier, sémantique HTML.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-header">🌱 Green IT</div>
+      <div class="arch-card-body">Réduction de la dette technique, optimisation des requêtes BDD, minification des ressources, suppression du code mort.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-header">🔒 Sécurité</div>
+      <div class="arch-card-body">Authentification robuste, requêtes préparées PDO (anti-injection SQL), gestion fine des rôles et des droits d'accès.</div>
+    </div>
+  </div>
+
+  <p>
+    Le résultat est <strong>FlowStation ERP</strong> : une application web complète couvrant l'intégralité des opérations d'une station-service moderne, de la caisse comptoir aux rapports qualité, en passant par la gestion des cartes de fidélité et l'automate 24/7.
+  </p>
+
+  <h2>1.2 Organisation Scrum et équipe</h2>
+  <p>
+    L'équipe a adopté la méthodologie <strong>Agile/Scrum</strong> sur 8 sprints documentés. Chaque sprint a fait l'objet d'une planification, d'une revue et d'une rétrospective. Les rôles ont été définis dès le lancement du projet :
+  </p>
+  <table>
+    <thead><tr><th>Rôle Scrum</th><th>Membre</th><th>Missions clés</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Product Owner</strong></td><td>Hamza Karrouchi</td><td>Priorisation du backlog, définition des critères d'acceptation, lien avec le "client"</td></tr>
+      <tr><td>PO Adjoint</td><td>Mathis Supporta</td><td>Rédaction des user stories, recette fonctionnelle</td></tr>
+      <tr><td><strong>Scrum Master</strong></td><td>Damien Le Dain</td><td>Animation des daily scrums, élimination des blocages, suivi de la vélocité</td></tr>
+      <tr><td>SM Adjoint</td><td>Damien Nouvellon</td><td>Reporting, gestion des impediments, tableau Kanban</td></tr>
+      <tr><td><strong>Responsable Développement</strong></td><td>Nathan Lassauniere</td><td>Architecture, revues de code, intégration continue</td></tr>
+      <tr><td>RD Adjoint</td><td>Stacy Dode</td><td>Développement, tests, intégration</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.3 Outils et versionnement — GitLab</h2>
+  <p>
+    L'ensemble du code source est hébergé sur le <strong>GitLab institutionnel de l'IUT</strong> (<code>iut-git.unice.fr</code>). La branche principale (<code>main</code>) est protégée et ne reçoit que des merges requests validées par le Responsable Développement. Chaque fonctionnalité est développée sur une branche dédiée (<code>feature/nom-feature</code>).
+  </p>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>Le dépôt GitLab est accessible à : <code>https://iut-git.unice.fr/groupe_4b/sae_management_programmation.git</code>. Le fichier <code>BDD.sql</code> en racine contient le schéma complet ainsi que les données de test.</div>
+  </div>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 3</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-content-header">
+    <div class="chapter-num">2</div>
+    <div>
+      <h1>Architecture de l'application</h1>
+      <p>Organisation technique, communication inter-modules et stack technologique</p>
+    </div>
+  </div>
+
+  <h2>2.1 Les trois espaces applicatifs</h2>
+  <p>
+    FlowStation ERP est structuré autour de <strong>trois espaces distincts</strong>, séparés par leur niveau d'authentification et leurs fonctionnalités :
+  </p>
+  <div class="flow-diagram">index.php (portail d'entrée)
+│
+├── login.php ──────────────────────────► dashboard.php (ERP interne)
+│                                           │
+│                                           ├── [Employé]
+│                                           │     ├── Scan produits / Caisse
+│                                           │     ├── Pompes (monitoring)
+│                                           │     ├── Transactions du jour
+│                                           │     └── Gestion CCE
+│                                           │
+│                                           └── [Gérant] (tout + modules avancés)
+│                                                 ├── Tarifs & Stocks
+│                                                 ├── Réapprovisionnement
+│                                                 ├── Incidents / Relevés
+│                                                 ├── CCE Paramètres
+│                                                 └── Bilan Qualité
+│
+├── views/client/tpe.php ──────────────► Caisse Comptoir (public)
+└── views/client/automate/ ────────────► Automate 24/7 (public)</div>
+
+  <h2>2.2 Communication inter-modules (postMessage)</h2>
+  <p>
+    Le dashboard charge chaque module dans une <strong>iFrame indépendante</strong>. Les modules communiquent de manière découplée via l'API <code>window.postMessage()</code>, ce qui garantit l'isolation des contextes JavaScript :
+  </p>
+  <table>
+    <thead><tr><th>Signal</th><th>Émetteur</th><th>Récepteur</th><th>Effet</th></tr></thead>
+    <tbody>
+      <tr><td><code>HW_SCAN</code></td><td>Dashboard (HW)</td><td>Scan</td><td>Simule un scan code-barres</td></tr>
+      <tr><td><code>START_PAYMENT</code></td><td>Scan</td><td>Dashboard (TPE HW)</td><td>Déclenche le TPE virtuel</td></tr>
+      <tr><td><code>PAYMENT_SUCCESS</code></td><td>Dashboard (TPE)</td><td>Scan / Caisse</td><td>Confirme le paiement</td></tr>
+      <tr><td><code>PAYMENT_FAILED</code></td><td>Dashboard (TPE)</td><td>Scan / Caisse</td><td>Signale un échec</td></tr>
+      <tr><td><code>FREE_PUMP</code></td><td>Scan</td><td>Pompes</td><td>Libère une pompe après paiement</td></tr>
+      <tr><td><code>RELOAD_TRANSACTIONS</code></td><td>Dashboard</td><td>Transactions</td><td>Rafraîchit la liste en temps réel</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 Stack technique détaillée</h2>
+  <table>
+    <thead><tr><th>Couche</th><th>Technologie</th><th>Usage principal</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Frontend</strong></td><td>HTML5, CSS3, JavaScript (Vanilla)</td><td>Interfaces utilisateur, sans framework JS</td></tr>
+      <tr><td><strong>Backend</strong></td><td>PHP 8+ avec PDO &amp; sessions natives</td><td>API REST-like, authentification, logique métier</td></tr>
+      <tr><td><strong>Base de données</strong></td><td>MySQL / MariaDB</td><td>Persistance des données, triggers MySQL</td></tr>
+      <tr><td><strong>API</strong></td><td>Endpoints PHP retournant du JSON</td><td>Communication frontend/backend asynchrone</td></tr>
+      <tr><td><strong>Icônes</strong></td><td>Font Awesome 6</td><td>Iconographie cohérente sur toute l'interface</td></tr>
+      <tr><td><strong>Stockage local</strong></td><td>localStorage + fichiers .json / .csv</td><td>Buffer transactions, layout dashboard, messagerie</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.4 Structure des fichiers (extrait)</h2>
+  <div class="flow-diagram">code/
+├── index.php / login.php / logout.php / db.php
+├── api/                    ← Endpoints REST (PHP → JSON)
+│   ├── auth.php            ← Authentification + session
+│   ├── cce.php             ← CRUD cartes fidélité
+│   ├── create_transaction.php   ← Enregistrement (buffer JSON)
+│   ├── valider_donnees.php ← Buffer → BDD
+│   ├── banque.php / get_pompes.php / get_produits.php …
+│   └── check_alertes_stock.php  ← Alertes & réappro auto
+├── views/
+│   ├── client/             ← Interfaces publiques (sans auth)
+│   │   ├── tpe.php         ← Caisse comptoir
+│   │   └── automate/       ← Automate 24/7
+│   └── interne/            ← Interfaces authentifiées
+│       ├── dashboard/      ← Tableau de bord mosaïque
+│       ├── employe/        ← scan, caisse, pompes, CCE…
+│       └── gerant/         ← tarifs, reappro, incidents…
+└── data/                   ← Stockage fichiers locaux
+    ├── transactions_attente.json
+    ├── incidents_attente.csv
+    └── emails_history.json</div>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 4</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-content-header">
+    <div class="chapter-num">3</div>
+    <div>
+      <h1>Modules fonctionnels détaillés</h1>
+      <p>Description technique et fonctionnelle de chaque module</p>
+    </div>
+  </div>
+
+  <h2>3.1 Espace Public (sans authentification)</h2>
+  <h3>🏪 Caisse Comptoir — <code>views/client/tpe.php</code></h3>
+  <p>Interface destinée aux transactions au comptoir, accessible sans connexion. Elle offre la saisie manuelle du montant, le paiement par carte bancaire (simulation via <code>banque.php</code> — code PIN 1234) ou en espèces, ainsi que le calcul automatique du rendu monnaie.</p>
+
+  <h3>🤖 Automate 24/7 — <code>views/client/automate/</code></h3>
+  <p>Kiosque en libre-service pour carburant et borne électrique. Navigation séquentielle et guidée :</p>
+  <div class="callout info">
+    <span class="callout-icon">🔄</span>
+    <div><strong>Flux automate :</strong> Accueil → Choix énergie (carburant / électrique) → Sélection de la pompe/borne → Écran de paiement → Confirmation et libération de la pompe</div>
+  </div>
+
+  <h2>3.2 Espace Employé (authentification requise)</h2>
+  <h3>🛒 Scan — <code>employe/scan/</code></h3>
+  <p>Module principal de caisse. Permet de scanner des produits (simulation hardware via le signal <code>HW_SCAN</code>), de construire un panier avec quantités, de choisir le mode de paiement (CB, CCE, Espèces ou paiement Mixte), d'ajouter une pompe à carburant au panier, puis d'envoyer la transaction vers <code>create_transaction.php</code> pour mise en buffer JSON.</p>
+
+  <h3>💵 Caisse — <code>employe/caisse/</code></h3>
+  <p>Calculateur de rendu monnaie. À partir du montant reçu, l'algorithme calcule la décomposition optimale en billets et pièces selon les coupures en circulation.</p>
+
+  <h3>⛽ Pompes — <code>employe/pompes/</code></h3>
+  <p>Monitoring en temps réel des <strong>14 pompes et bornes</strong>. Affiche le niveau de stock de chaque pompe et son état (libre / occupée). La libération d'une pompe après paiement est déclenchée par le signal <code>FREE_PUMP</code>.</p>
+
+  <h3>📋 Transactions — <code>employe/transactions/</code></h3>
+  <p>Liste filtrée des ventes du jour. La vue est construite en fusionnant le <strong>buffer JSON</strong> (transactions en attente) et la <strong>base de données</strong> (transactions validées), offrant une vision unifiée et complète.</p>
+
+  <h3>💳 Gestion CCE — <code>employe/gestion_cce/</code></h3>
+  <p>Création de nouvelles cartes CCE (Carte Client Embarquée), recherche par identité, réémission avec transfert de crédit, rechargement avec calcul automatique des points bonus selon les paliers définis par le gérant.</p>
+
+  <h2>3.3 Espace Gérant (<code>is_gerant = 1</code>)</h2>
+
+  <table>
+    <thead><tr><th>Module</th><th>Chemin</th><th>Fonctionnalités principales</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Tarifs</strong></td><td><code>gerant/tarifs/</code></td><td>Modification prix carburants, électricité, produits. Ajout/suppression catalogue (150+ articles).</td></tr>
+      <tr><td><strong>Réapprovisionnement</strong></td><td><code>gerant/reappro/</code></td><td>Gestion des commandes. Statuts : <span class="td-badge orange">a_venir</span> → <span class="td-badge">actif</span> → <span class="td-badge green">termine</span>. Création auto si stock ≤ 20%.</td></tr>
+      <tr><td><strong>Incidents</strong></td><td><code>gerant/incidents/</code></td><td>Saisie fiches d'incidents (CLIENT, EQUIPEMENT, SECURITE, AUTRE). Liste avec filtres.</td></tr>
+      <tr><td><strong>Relevés</strong></td><td><code>gerant/releves/</code></td><td>Consultation buffer + BDD. Validation en un clic → transfert BDD via <code>valider_donnees.php</code>.</td></tr>
+      <tr><td><strong>CCE Paramètres</strong></td><td><code>gerant/cce_parametres/</code></td><td>Paliers de bonus CCE. Corbeille <code>DeleteBonusCCE</code> (trigger MySQL).</td></tr>
+      <tr><td><strong>Documents</strong></td><td><code>gerant/documents/</code></td><td>Messagerie interne simulée. Historique JSON. Pièces jointes supportées.</td></tr>
+      <tr><td><strong>Bilan Qualité</strong></td><td><code>gerant/bilan_qualite/</code></td><td>Création de rapports qualité périodiques avec indicateurs, commentaires, signatures. Gestion brouillons.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 5</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-content-header">
+    <div class="chapter-num">4</div>
+    <div>
+      <h1>Base de données</h1>
+      <p>Schéma relationnel, flux de transaction, CCE et réapprovisionnement automatique</p>
+    </div>
+  </div>
+
+  <h2>4.1 Schéma et tables principales</h2>
+  <p>Le schéma complet est défini dans <code>BDD.sql</code> (21 tables). Voici les tables essentielles :</p>
+  <table>
+    <thead><tr><th>Table</th><th>Description</th><th>Clés notables</th></tr></thead>
+    <tbody>
+      <tr><td><code>UserSIG</code></td><td>Comptes utilisateurs (employés et gérants)</td><td><code>is_gerant</code> (booléen rôle)</td></tr>
+      <tr><td><code>TransactionsJours</code></td><td>Toutes les transactions validées</td><td>FK → CCE (nullable)</td></tr>
+      <tr><td><code>CCE</code></td><td>Cartes de fidélité (ID, nom, crédit, code PIN)</td><td>—</td></tr>
+      <tr><td><code>ApportsCredits</code></td><td>Cumul des rechargements par carte</td><td>FK → CCE</td></tr>
+      <tr><td><code>HistoriqueApports</code></td><td>Historique détaillé des rechargements</td><td>FK → CCE</td></tr>
+      <tr><td><code>Carburant</code></td><td>Types de carburant et prix unitaires</td><td>—</td></tr>
+      <tr><td><code>StockCarburant</code></td><td>Niveaux de stock (actuel + maximum)</td><td>FK → Carburant</td></tr>
+      <tr><td><code>Produit</code></td><td>Catalogue boutique (150+ articles)</td><td>—</td></tr>
+      <tr><td><code>ContenuCarTran</code></td><td>Détail carburant d'une transaction (litres)</td><td>FK → Transaction</td></tr>
+      <tr><td><code>ContenuProTran</code></td><td>Détail produits d'une transaction</td><td>FK → Transaction, FK → Produit</td></tr>
+      <tr><td><code>Reapprovisionnement</code></td><td>Commandes de réapprovisionnement</td><td>statut ENUM</td></tr>
+      <tr><td><code>BonusCCE</code></td><td>Paliers de bonus CCE</td><td>—</td></tr>
+      <tr><td><code>DeleteBonusCCE</code></td><td>Corbeille paliers supprimés (trigger MySQL)</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.2 Flux de transaction complet</h2>
+  <div class="flow-diagram">1. SAISIE (POS / Automate)
+   └── create_transaction.php
+       └── Génère un temp_id unique (ex: tx_abc123)
+           └── Écrit dans data/transactions_attente.json  [status: "pending"]
+
+2. PAIEMENT
+   ├── CB      → banque.php (simulation PIN + solde)
+   ├── CCE     → cce.php?action=debit
+   └── Mixte   → combinaison des deux ci-dessus
+
+3. AFFICHAGE UNIFIÉ
+   └── get_transactions.php
+       ├── Lit TransactionsJours (BDD, validées)
+       └── + transactions_attente.json (en attente)
+
+4. VALIDATION (fin de journée, gérant)
+   └── valider_donnees.php
+       ├── INSERT TransactionsJours (BDD)
+       ├── Panier :
+       │   ├── Carburant → ContenuCarTran
+       │   ├── Électrique → ContenuElecTran
+       │   └── Produit → ContenuProTran + UPDATE stock
+       ├── Commit DB
+       └── Retire les transactions validées du buffer JSON</div>
+
+  <h2>4.3 Système CCE et réapprovisionnement automatique</h2>
+  <h3>💳 Système CCE — <code>api/cce.php?action=...</code></h3>
+  <table>
+    <thead><tr><th>Action</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>create_cce</code></td><td>Crée une nouvelle carte (sans PIN, crédit = 0)</td></tr>
+      <tr><td><code>search_cce</code></td><td>Recherche par nom / prénom / email / téléphone</td></tr>
+      <tr><td><code>reissue_cce</code></td><td>Réémission : transfert du crédit vers un nouvel ID</td></tr>
+      <tr><td><code>check</code></td><td>Vérifie si la carte a un code PIN défini                       </td></tr>
+      <tr><td><code>set_code</code></td><td>Définit le code PIN (4 chiffres) à la première utilisation     </td></tr>
+      <tr><td><code>verify</code></td><td>Vérifie le code PIN                                            </td></tr>
+      <tr><td><code>credit</code></td><td>Recharge la carte + calcul bonus selon paliers BonusCCE</td></tr>
+      <tr><td><code>debit</code></td><td>Débite la carte lors d'un paiement</td></tr>
+      <tr><td><code>get_cce_info</code></td><td>Retourne infos + historique complet de la carte</td></tr>
+    </tbody>
+  </table>
+
+  <h3>📦 Réapprovisionnement automatique — <code>check_alertes_stock.php</code></h3>
+  <p>Déclenché à chaque chargement du dashboard, ce script analyse les niveaux de stock :</p>
+  <div class="callout warning">
+    <span class="callout-icon">⚠️</span>
+    <div>Si <code>stock_actuel ≤ 20% × stock_max</code> ET qu'aucun réappro <em>a_venir</em> ou <em>actif</em> n'est en cours → création automatique d'un <code>Reapprovisionnement</code> daté à J+7, quantité = <code>stock_max − stock_actuel</code>, état <code>actif</code>. À l'échéance (à partir de 6h), les réappros actifs sont appliqués au stock et passent à <code>termine</code>.</div>
+  </div>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 6</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-content-header">
+    <div class="chapter-num">5</div>
+    <div>
+      <h1>Sécurité &amp; Installation</h1>
+      <p>Mesures de sécurité implémentées, points d'amélioration et guide d'installation</p>
+    </div>
+  </div>
+
+  <h2>5.1 Mesures de sécurité implémentées</h2>
+  <div class="callout success">
+    <span class="callout-icon">✅</span>
+    <div>
+      <strong>Points forts :</strong>
+      <ul style="margin-top:2mm;">
+        <li><strong>PDO avec requêtes préparées</strong> — aucune injection SQL possible sur l'ensemble des endpoints.</li>
+        <li><strong>Gestion stricte des rôles</strong> — modules gérant inaccessibles si <code>is_gerant != 1</code> ; vérification côté serveur à chaque requête.</li>
+        <li><strong>Sessions PHP natives</strong> — redirection automatique vers <code>login.php</code> si session invalide ou expirée.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>5.2 Points d'amélioration (contexte pédagogique)</h2>
+  <div class="callout warning">
+    <span class="callout-icon">⚠️</span>
+    <div>
+      Ces points sont connus et documentés. Ils seraient obligatoirement traités avant tout déploiement en production :
+      <ul style="margin-top:2mm;">
+        <li>Mots de passe stockés <strong>en clair</strong> → utiliser <code>password_hash()</code> / <code>password_verify()</code>.</li>
+        <li>Identifiants BDD <strong>hardcodés</strong> dans <code>db.php</code> → utiliser des variables d'environnement (<code>.env</code>).</li>
+        <li><strong>Pas de tokens CSRF</strong> sur les endpoints POST → ajouter des tokens synchronisés.</li>
+        <li>Code PIN CB <code>1234</code> générique (mode démo) → implémenter une vraie simulation bancaire.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div class="page-content-header" style="margin-top:5mm;">
+    <div class="chapter-num">6</div>
+    <div>
+      <h1>Installation et lancement</h1>
+      <p>Prérequis et étapes de déploiement local</p>
+    </div>
+  </div>
+
+  <h2>6.1 Prérequis</h2>
+  <ul>
+    <li>Serveur web avec <strong>PHP 8.0+</strong> (Apache ou équivalent — WAMP / XAMPP)</li>
+    <li><strong>MySQL / MariaDB</strong> accessible</li>
+    <li>Extension <strong>PDO PHP</strong> activée (<code>pdo_mysql</code>)</li>
+  </ul>
+
+  <h2>6.2 Étapes d'installation</h2>
+  <pre><span class="cmt"># 1. Cloner le dépôt GitLab</span>
+<span class="kw">git</span> clone https://iut-git.unice.fr/groupe_4b/sae_management_programmation.git
+
+<span class="cmt"># 2. Placer dans le dossier du serveur web</span>
+<span class="cmt">#    Apache : htdocs/  ou  /var/www/html/  (WAMP / XAMPP)</span>
+
+<span class="cmt"># 3. Créer la base de données</span>
+<span class="kw">mysql</span> -u root -p &lt; BDD.sql
+
+<span class="cmt"># 4. Configurer la connexion BDD dans code/db.php</span>
+<span class="cmt">#    Modifier : $host, $dbname, $username, $password</span>
+
+<span class="cmt"># 5. Créer le dossier data/ (auto-créé à la 1ère transaction)</span>
+<span class="kw">mkdir</span> code/data
+
+<span class="cmt"># 6. Accéder à l'application</span>
+<span class="fn">http://localhost/sae_management_programmation/code/index.php</span></pre>
+
+  <h2>6.3 Comptes de test</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Mot de passe</th><th>Rôle</th><th>Nom affiché</th></tr></thead>
+    <tbody>
+      <tr><td><code>1</code></td><td><code>admin</code></td><td><span class="td-badge">Gérant</span></td><td>M. le Gérant</td></tr>
+      <tr><td><code>2</code></td><td><code>employe1</code></td><td><span class="td-badge green">Employé</span></td><td>Patrick Sebastien</td></tr>
+      <tr><td><code>3</code></td><td><code>employe2</code></td><td><span class="td-badge green">Employé</span></td><td>Will Smith</td></tr>
+      <tr><td><code>4</code></td><td><code>employe3</code></td><td><span class="td-badge green">Employé</span></td><td>Johnny Joestar</td></tr>
+      <tr><td><code>5</code></td><td><code>employe4</code></td><td><span class="td-badge green">Employé</span></td><td>Rapido &amp; Razmo</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:9pt; color:var(--text-light); margin-top:1mm;">
+    💳 Code PIN CB de test : <code>1234</code> &nbsp;|&nbsp;
+    Carte CCE #1 : <em>Test Client</em>, crédit ~440€, code <code>1111</code> &nbsp;|&nbsp;
+    Carte CCE #2 : <em>Test Client 2</em>, crédit ~152€, code <code>0000</code>
+  </p>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 7</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-content-header">
+    <div class="chapter-num">7</div>
+    <div>
+      <h1>Jeux d'essais</h1>
+      <p>Scénarios de test fonctionnels couvrant les flux principaux de l'application</p>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>Les tests ci-dessous ont été réalisés avec les comptes de test fournis dans <code>BDD.sql</code>. Chaque cas précise les données d'entrée, le comportement attendu et le résultat observé.</div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-01</span>
+      <span class="test-case-title">Authentification — Connexion gérant valide</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Pré-condition</span>
+        <span class="input-val">BDD initialisée, serveur démarré</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Données entrée</span>
+        <span class="input-val">ID: 1 / MDP: admin</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Action</span>
+        <span class="input-val">Soumission formulaire login.php</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Redirection vers dashboard.php avec session gérant active</span>
+        <span class="result-val">Dashboard chargé, menu gérant visible ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-02</span>
+      <span class="test-case-title">Authentification — Identifiants incorrects</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Données entrée</span>
+        <span class="input-val">ID: 1 / MDP: mauvais_mdp</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Message d'erreur, rester sur login.php</span>
+        <span class="result-val">Message "Identifiants invalides" affiché, aucune session ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-03</span>
+      <span class="test-case-title">Caisse Comptoir — Paiement CB valide</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Pré-condition</span>
+        <span class="input-val">Accès à tpe.php (public)</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Données entrée</span>
+        <span class="input-val">Montant: 25.50€ / Mode: CB / PIN: 1234</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Transaction validée, confirmation affichée</span>
+        <span class="result-val">Confirmation "Paiement accepté", transaction en buffer JSON ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-04</span>
+      <span class="test-case-title">Caisse Comptoir — Paiement CB refusé (mauvais PIN)</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Données entrée</span>
+        <span class="input-val">Montant: 15.00€ / Mode: CB / PIN: 9999</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Transaction refusée, message d'erreur</span>
+        <span class="result-val">Message "Paiement refusé — PIN incorrect", aucune transaction créée ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-05</span>
+      <span class="test-case-title">Module Scan — Ajout produit et paiement CCE</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Pré-condition</span>
+        <span class="input-val">Connecté (employé), carte CCE #1 crédit ~440€</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Données entrée</span>
+        <span class="input-val">Scan produit x2 / Mode CCE / Code: 1111</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Débit CCE, crédit mis à jour, transaction buffer</span>
+        <span class="result-val">Crédit CCE décrémenté, ticket généré, signal RELOAD_TRANSACTIONS envoyé ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-06</span>
+      <span class="test-case-title">Accès gérant — Module tarifs inaccessible depuis compte employé</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Pré-condition</span>
+        <span class="input-val">Connecté avec compte employe1 (is_gerant=0)</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Action</span>
+        <span class="input-val">Accès direct URL gerant/tarifs/</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Redirection ou erreur 403</span>
+        <span class="result-val">Redirection vers dashboard sans affichage du module gérant ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 8</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-07</span>
+      <span class="test-case-title">Réapprovisionnement — Déclenchement automatique sous seuil</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Pré-condition</span>
+        <span class="input-val">Stock SP98 = 15% du stock max, aucun réappro actif</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Action</span>
+        <span class="input-val">Chargement dashboard (appel check_alertes_stock.php)</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">Création réappro J+7, alerte dashboard</span>
+        <span class="result-val">Réappro créé en BDD, alerte orange visible sur le dashboard ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <div class="test-case-header">
+      <span class="test-case-id">TC-08</span>
+      <span class="test-case-title">Validation relevé journalier — Transfert buffer → BDD</span>
+      <span class="test-status ok">✓ SUCCÈS</span>
+    </div>
+    <div class="test-case-body">
+      <div class="test-row">
+        <span class="label">Pré-condition</span>
+        <span class="input-val">Connecté gérant, 3 transactions en buffer JSON du jour J</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Action</span>
+        <span class="input-val">Clic "Valider le relevé du jour" → valider_donnees.php</span>
+        <span class="result-val">—</span>
+      </div>
+      <div class="test-row">
+        <span class="label">Attendu</span>
+        <span class="input-val">INSERT BDD + suppression du buffer JSON</span>
+        <span class="result-val">3 transactions présentes en BDD, buffer vidé, stocks produits mis à jour ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider" style="margin: 8mm 0;"></div>
+
+  <div class="page-content-header">
+    <div class="chapter-num">8</div>
+    <div>
+      <h1>Conclusion</h1>
+      <p>Bilan du projet, acquis et perspectives d'amélioration</p>
+    </div>
+  </div>
+
+  <h2>8.1 Bilan technique et fonctionnel</h2>
+  <p>
+    FlowStation ERP constitue une application web complète et opérationnelle, couvrant l'intégralité du cycle de vie d'une station-service : de l'encaissement au comptoir et à l'automate, jusqu'à la clôture journalière, en passant par la gestion des stocks, des incidents et des cartes de fidélité. L'ensemble des fonctionnalités définies dans le cahier des charges de la S.A.É. a été implémenté dans les délais impartis.
+  </p>
+
+  <h2>8.2 Acquis méthodologiques</h2>
+  <p>
+    La méthodologie <strong>Agile/Scrum</strong> sur 8 sprints a structuré le travail de l'équipe tout au long du semestre. Les cérémonies régulières ont permis de détecter et résoudre rapidement les blocages.
+  </p>
+
+  <h2>8.3 Axes d'amélioration &amp; Perspectives</h2>
+  <ul>
+    <li><strong>Sécurité des mots de passe</strong> : migration vers <code>password_hash()</code>.</li>
+    <li><strong>Protection CSRF</strong> : génération et validation de tokens synchronisés sur tous les formulaires POST.</li>
+    <li><strong>Tableau de bord analytique</strong> avec graphiques (évolution CA, consommation carburant par semaine).</li>
+  </ul>
+
+  <div class="callout success">
+    <span class="callout-icon">🎯</span>
+    <div>
+      Ce projet nous a permis de mener à bien un développement applicatif complet en conditions proches du réel : travail en équipe pluridisciplinaire, versionnement sur GitLab et application d'une méthodologie Agile structurée. FlowStation ERP est une réalisation dont le Groupe 4B est très fier.
+    </div>
+  </div>
+
+  <table style="margin-top:6mm; font-size:9pt;">
+    <thead>
+      <tr><th colspan="2" style="text-align:center; background: var(--blue-deep);">Signatures — Groupe 4B</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="width:50%; padding:4mm 3mm; vertical-align:top;">
+          <strong>Hamza Karrouchi</strong> — Product Owner<br>
+          <strong>Mathis Supporta</strong> — PO Adjoint<br>
+          <strong>Damien Le Dain</strong> — Scrum Master
+        </td>
+        <td style="width:50%; padding:4mm 3mm; vertical-align:top;">
+          <strong>Damien Nouvellon</strong> — SM Adjoint<br>
+          <strong>Nathan Lassauniere</strong> — Resp. Développement<br>
+          <strong>Stacy Dode</strong> — RD Adjoint
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align:center; font-size:8.5pt; color:var(--text-light); padding:2mm;">
+          BUT2 Informatique — Groupe 4B — Année universitaire 2025–2026 — IUT Nice Côte d'Azur
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span class="footer-project">FlowStation ERP</span>
+    <span>Groupe 4B — BUT2 Informatique — 2025–2026</span>
+    <span class="footer-page">p. 9</span>
+  </div>
+</div>
+
+</body>
+</html>

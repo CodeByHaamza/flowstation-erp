@@ -1,0 +1,53 @@
+body { font-family: Arial, sans-serif; background-color: #e2f0f9; margin: 0; padding: 20px; color: #333; height: 100vh; box-sizing: border-box; }
+
+/* En-têtes principaux style Maquette */
+.main-header {
+    background: #3498db; color: white; padding: 15px 20px; font-size: 24px;
+    border-radius: 4px; border: 1px solid #2980b9; margin-bottom: 15px;
+}
+
+/* Structure globale : on utilise un max-height pour ne pas déborder des petits onglets */
+.layout-container { display: flex; gap: 20px; height: calc(100% - 80px); min-height: 350px; }
+
+/* Listes de documents (gauche) */
+.list-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.sub-header { background: #3498db; color: white; padding: 8px; text-align: center; border-radius: 4px; margin-bottom: 10px; flex-shrink: 0; }
+
+.file-list-box {
+    background: white; border: 1px solid #ccc; border-radius: 4px; 
+    flex-grow: 1; overflow-y: auto; padding: 10px; margin-bottom: 10px;
+}
+
+.file-item { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px; cursor: pointer; }
+.file-item:last-child { border-bottom: none; }
+.file-item:hover { background: #f9f9f9; }
+
+/* Boutons */
+.btn-import { background: #f39c12; color: white; border: none; padding: 10px; border-radius: 4px; margin-top: 5px; cursor: pointer; width: 60%; align-self: center; font-weight: bold; flex-shrink: 0; }
+.btn-import:hover { background: #e67e22; }
+
+.action-panel { display: flex; flex-direction: column; justify-content: center; gap: 20px; width: 200px; }
+.btn-send { background: #3498db; color: white; border: none; padding: 15px 10px; border-radius: 4px; cursor: pointer; text-align: center; font-size: 13px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+.btn-send:hover { background: #2980b9; }
+
+/* Panneau de lecture/écriture (droite) - C'est ici que la magie de l'anti-dépassement opère */
+.content-panel { flex: 2; display: flex; flex-direction: column; background: white; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+.content-header { background: #3498db; color: white; padding: 10px; text-align: center; font-size: 14px; border-radius: 4px 4px 0 0; flex-shrink: 0; }
+.content-body { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; overflow-y: auto; }
+
+.mail-input { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; font-family: inherit; font-size: 14px; width: calc(100% - 22px); flex-shrink: 0; }
+.mail-textarea { border: 1px solid #ccc; padding: 10px; flex-grow: 1; resize: none; font-family: inherit; font-size: 14px; width: calc(100% - 22px); min-height: 100px; }
+
+/* Infos historique */
+.read-info { display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px; margin-bottom: 15px; font-weight: bold; flex-shrink: 0; }
+.read-message { white-space: pre-wrap; font-size: 14px; background: #f9f9f9; padding: 15px; border-radius: 4px; border: 1px solid #eee; word-break: break-word; flex-shrink: 0; }
+.attachments-zone { margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px; flex-shrink: 0; }
+.attachment-link { color: #2980b9; text-decoration: none; font-size: 13px; background: #ecf0f1; padding: 5px 10px; border-radius: 4px; display: inline-block; margin-right: 5px; margin-bottom: 5px; }
+.attachment-link:hover { background: #bdc3c7; }
+
+/* Popup Feedback */
+.popup { position: fixed; top: 20px; right: 20px; background: white; padding: 15px 25px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 2000; animation: slideIn 0.3s ease-out; }
+.popup.hidden { display: none; }
+.popup.success { border-left: 5px solid #27ae60; }
+.popup.error { border-left: 5px solid #e74c3c; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
