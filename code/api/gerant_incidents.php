@@ -2,8 +2,9 @@
 // code/api/gerant_incidents.php
 header('Content-Type: application/json');
 
-// Ajout de la connexion BDD
 require_once '../db.php';
+require_once '_auth_guard.php';
+require_gerant();
 
 $csvFile = '../data/incidents_attente.csv';
 

@@ -33,6 +33,8 @@
 header('Content-Type: application/json');
 date_default_timezone_set('Europe/Paris');
 require_once '../db.php';
+require_once '_auth_guard.php';
+require_gerant();
 
 $data = json_decode(file_get_contents('php://input'), true);
 

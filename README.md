@@ -4,40 +4,71 @@
 
 <br><br>
 
+<a href="https://univ-cotedazur.fr" target="_blank">
+  <img src="assets/logo-UCA.webp" alt="Université Côte d'Azur" height="48">
+</a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://iut.univ-cotedazur.fr" target="_blank">
+  <img src="assets/IUT.webp" alt="IUT Nice Côte d'Azur" height="48">
+</a>
+
+<br>
+
+<sub><i>Projet d'année de <b>BUT 2 Informatique</b> (Management &amp; Réalisation 4E — Groupe 4B) — IUT Nice Côte d'Azur · Université Côte d'Azur</i></sub>
+
+<br><br>
+
 <a href="https://github.com/CodeByHaamza/flowstation-erp/actions/workflows/ci.yml">
-  <img src="https://img.shields.io/github/actions/workflow/status/CodeByHaamza/flowstation-erp/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0f172a&color=22c55e" alt="CI">
+  <img src="https://img.shields.io/github/actions/workflow/status/CodeByHaamza/flowstation-erp/ci.yml?branch=main&style=for-the-badge&label=CI%20%2B%20RBAC&labelColor=0f172a&color=22c55e" alt="CI">
 </a>
 <img src="https://img.shields.io/badge/PHP-8.3-777BB4?style=for-the-badge&labelColor=0f172a&logo=php&logoColor=white" alt="PHP 8.3">
 <img src="https://img.shields.io/badge/MariaDB-11.4-4479A1?style=for-the-badge&labelColor=0f172a&logo=mariadb&logoColor=white" alt="MariaDB">
+<img src="https://img.shields.io/badge/RBAC-Server%20Side-f59e0b?style=for-the-badge&labelColor=0f172a" alt="RBAC">
 <img src="https://img.shields.io/badge/Docker-Compose-0ea5e9?style=for-the-badge&labelColor=0f172a&logo=docker&logoColor=white" alt="Docker">
 <img src="https://img.shields.io/badge/Licence-MIT-a78bfa?style=for-the-badge&labelColor=0f172a" alt="MIT">
 
-### Projet unifié **SAE Management & Réalisation (Projet 4E — Groupe 4B)** : conception agile, spécifications, suivi de sprints et ERP complet de station-service multi-énergies.
+<br><br>
+
+<table>
+  <tr>
+    <td align="center"><b>17</b><br><sub>endpoints API JSON</sub></td>
+    <td align="center"><b>12</b><br><sub>sprints (Mgmt + Dev)</sub></td>
+    <td align="center"><b>RBAC + Bcrypt</b><br><sub>API gérant protégée</sub></td>
+    <td align="center"><b>3</b><br><sub>espaces (Client/Emp/Gérant)</sub></td>
+    <td align="center"><b>Docker</b><br><sub>1 commande</sub></td>
+  </tr>
+</table>
 
 </div>
 
 ---
 
-## Vue d'ensemble & Architecture
-
-Ce dépôt regroupe en un seul espace propre les deux volets du projet de **BUT 2 Informatique (IUT Nice Côte d'Azur)** :
-1. **Volet Management & Conception (`docs/management/`)** : critique de l'existant, cahier des besoins & User Stories (`V5_US_4B.pdf`), diagramme de Gantt, répartition des tâches et comptes rendus des 4 sprints de gestion.
-2. **Volet Réalisation Logicielle (`code/` + `docs/programmation/`)** : ERP web complet (**FlowStation ERP**), base relationnelle MariaDB/MySQL, 8 sprints de développement, Docker Compose et pipeline CI/CD.
+## Aperçus animés & Architecture
 
 <div align="center">
+  <img src="assets/dashboard-preview.svg" alt="Monitoring cuves, réapprovisionnement auto et feuille de route 8 sprints" width="100%">
+  <br><br>
   <img src="assets/architecture.svg" alt="Architecture FlowStation ERP" width="100%">
 </div>
 
 ---
 
-## Modules principaux
+## Vue d'ensemble (Projet unifié Management + Dev)
+
+Ce dépôt rassemble en un espace unique les deux dépôts originaux de mon **projet d'année de BUT 2 Informatique (Groupe 4B)** :
+1. **Volet Management & Conception (`docs/management/`)** : critique de l'existant, cahier des besoins & User Stories (`V5_US_4B.pdf`), diagramme de Gantt, répartition des tâches et comptes rendus des **4 sprints** de gestion.
+2. **Volet Réalisation Logicielle (`code/` + `docs/programmation/`)** : ERP web complet (**FlowStation ERP**), base MariaDB/MySQL, **8 sprints** de développement, [Realisation.html](docs/programmation/Realisation.html), Docker Compose et CI/CD.
+
+---
+
+## Modules & Sécurité
 
 | Espace | Fonctionnalités |
 |---|---|
-| **Portail Client (`Automate 24/7` & `TPE`)** | Sélection pompe carburant (SP95-E10, SP98, Gazole, E85) ou borne électrique (Rapide / Lente), paiement CB simulé ou carte **CCE** avec code PIN |
-| **Espace Employé (`views/interne/employe/`)** | Caisse boutique avec scan code-barres, gestion des pompes en direct, gestion et recharge des cartes CCE (+ paliers bonus), journal des transactions |
-| **Espace Gérant (`views/interne/gerant/`)** | Pilotage des tarifs, réapprovisionnements automatiques sur seuil critique (≤ 20 %), relevés d'incidents, bilans qualité & messagerie interne |
-| **API JSON (`code/api/`)** | Endpoints REST/JSON PDO sécurisés, alertes automatiques de cuves et clôture journalière |
+| **Portail Client (`Automate 24/7` & `TPE`)** | Sélection pompe carburant (SP95-E10, SP98, Gazole, E85) ou borne EV (Rapide/Lente), paiement CB simulé ou carte **CCE** avec code PIN |
+| **Espace Employé (`views/interne/employe/`)** | Caisse boutique avec scan code-barres, gestion des pompes, cartes CCE (+ paliers bonus), journal des transactions |
+| **Espace Gérant (`views/interne/gerant/`)** | Tarifs, réapprovisionnements automatiques sur seuil critique (≤ 20 %), fiches incidents, bilans qualité & courriel interne |
+| **Sécurité API (`code/api/_auth_guard.php`)** | Garde serveur `require_gerant()` (403 si non autorisé), requêtes préparées PDO, migration transparente vers `bcrypt` à la connexion, upload filtré par liste blanche |
 
 ---
 
@@ -50,7 +81,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Accédez à l'application sur **http://localhost:8081**. La base `sql/BDD.sql` est importée automatiquement au premier lancement.
+Accédez à **http://localhost:8081** (healthcheck sur `/health.php`).
 
 ### En local (PHP + MariaDB / MySQL)
 
@@ -73,31 +104,11 @@ php -S localhost:8081 -t code
 | `4` | `employe3` | Employé |
 | `5` | `employe4` | Employé |
 
-*(Au premier login, les mots de passe sont automatiquement migrés vers un hachage `bcrypt` via `password_hash()`.)*  
 **Code PIN TPE de test :** `1234` · **Cartes CCE démo :** ID `1` (PIN `1111`), ID `2` (PIN `0000`).
 
 ---
 
-## Structure du dépôt
-
-```text
-flowstation-erp/
-├── .github/workflows/ci.yml        # Lint PHP, import MariaDB, tests API & build Docker
-├── assets/                         # Bannières et schémas SVG animés
-├── code/                           # Application PHP 8.3 + JS/CSS + API JSON
-├── docs/
-│   ├── management/                 # Livrables gestion de projet, Gantt, User Stories, Sprints 1-4
-│   └── programmation/              # Documentation technique, Realisation.html & Sprints 1-8
-├── sql/BDD.sql                     # Schéma MariaDB/MySQL complet + déclencheur BonusCCE
-├── tests/smoke.php                 # Vérification d'intégrité base de données
-├── Dockerfile
-├── docker-compose.yml
-└── .env.example
-```
-
----
-
-## Équipe — Groupe 4B (BUT 2 Informatique)
+## Contexte académique & Équipe (Groupe 4B — BUT 2)
 
 - **Hamza Karrouchi** & **Mathis Supporta** — Product Owners & Développement
 - **Damien Le Dain** & **Damien Nouvellon** — Scrum Masters & Développement

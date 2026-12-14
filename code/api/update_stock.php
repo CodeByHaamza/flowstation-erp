@@ -9,6 +9,11 @@ $data = json_decode(file_get_contents("php://input"));
 if(isset($data->car_id) && isset($data->litres)) {
     $car_id = (int) $data->car_id;
     $litres = (float) $data->litres;
+    if ($car_id <= 0 || $litres <= 0 || $litres > 1000) {
+        http_response_code(400);
+        echo json_encode(['status' => 'error', 'message' => 'Paramètres de stock invalides.']);
+        exit;
+    }
 
     try {
         $query = "UPDATE StockCarburant SET stock = stock - :litres WHERE car_id = :car_id";

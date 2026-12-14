@@ -28,6 +28,11 @@ services:
       DB_NAME: ${DB_NAME:-flowstation}
       DB_USER: ${DB_USER:-flowstation}
       DB_PASS: ${DB_PASS:-flowstation}
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1/health.php') === false ? 1 : 0);\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     depends_on:
       db:
         condition: service_healthy

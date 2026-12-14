@@ -2,8 +2,12 @@
 // code/api/gerant_tarifs.php
 header('Content-Type: application/json');
 require_once '../db.php';
+require_once '_auth_guard.php';
 
 $action = $_POST['action'] ?? ($_GET['action'] ?? '');
+if ($action !== 'get_all') {
+    require_gerant();
+}
 
 // Chemin absolu pour être SÛR que le fichier se crée dans le dossier "api"
 $fichier_min_cce = __DIR__ . '/min_cce.txt';

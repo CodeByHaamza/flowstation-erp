@@ -2,6 +2,8 @@
 // code/api/gerant_reappro.php
 header('Content-Type: application/json');
 require_once '../db.php';
+require_once '_auth_guard.php';
+require_gerant();
 
 $action = $_POST['action'] ?? ($_GET['action'] ?? '');
 

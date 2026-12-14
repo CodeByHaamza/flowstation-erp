@@ -7,6 +7,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
 require_once '../db.php';
+require_once '_auth_guard.php';
+require_gerant();
 
 try {
     $releves = []; 

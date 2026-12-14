@@ -1,6 +1,8 @@
 <?php
 // code/api/mail_service.php
 header('Content-Type: application/json');
+require_once '_auth_guard.php';
+require_gerant();
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 $emailsFile = '../data/emails_history.json';

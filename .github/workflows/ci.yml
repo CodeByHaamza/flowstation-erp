@@ -25,7 +25,7 @@ jobs:
           find code tests -name "*.php" -print0 | xargs -0 -n1 php -l
 
   integration-mariadb:
-    name: Tests integration & API MariaDB
+    name: Tests integration, RBAC & API MariaDB
     runs-on: ubuntu-latest
     services:
       mariadb:
@@ -62,16 +62,21 @@ jobs:
           mariadb --protocol=tcp -h 127.0.0.1 -u flowstation -pflowstation flowstation < sql/BDD.sql
       - name: Executer smoke test DB
         run: php tests/smoke.php
-      - name: Tester endpoints HTTP & API JSON
+      - name: Tester endpoints HTTP, RBAC gérant (403 -> 200) & API JSON
         run: |
           php -S 127.0.0.1:8089 -t code > /tmp/php.log 2>&1 &
           PID=$!
           sleep 2
+          curl -fsS http://127.0.0.1:8089/health.php | grep -q '"db":"connected"'
           curl -fsS http://127.0.0.1:8089/index.php | grep -q "ERP 4E"
           curl -fsS http://127.0.0.1:8089/login.php | grep -q "Identification"
           curl -fsS http://127.0.0.1:8089/api/get_carburants.php | grep -q "SP95"
           curl -fsS http://127.0.0.1:8089/api/get_produits.php | grep -q "libelle"
           curl -fsS http://127.0.0.1:8089/api/get_pompes.php | grep -q "stock_max"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8089/api/gerant_incidents.php?action=list")
+          test "$CODE" = "403"
+          curl -fsSL -c /tmp/cookies.txt -d "identifiant=1&password=admin" http://127.0.0.1:8089/api/auth.php | grep -q "Dashboard\|Station\|Gérant"
+          curl -fsS -b /tmp/cookies.txt "http://127.0.0.1:8089/api/gerant_incidents.php?action=list" | grep -q "EQUIPEMENT"
           kill $PID
 
   docker:
