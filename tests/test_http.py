@@ -29,7 +29,8 @@ class Navigateur:
             with self.http.open(requete, timeout=15) as reponse:
                 return reponse.status, reponse.read(), reponse
         except urllib.error.HTTPError as erreur:
-            return erreur.code, erreur.read(), erreur
+            with erreur:
+                return erreur.code, erreur.read(), erreur
 
     def lire(self, fichier, action, **valeurs):
         statut, corps, _ = self.ouvrir(f"api/{fichier}.php?" + urllib.parse.urlencode({"action": action, **valeurs}))
@@ -357,17 +358,19 @@ class Gerance(Station):
         self.ok(self.gerant.faire("tarifs", "produit", nom=nom, prix=1))
         lire = lambda: next(p for p in self.ok(self.employe.lire("catalogue", "produits"))["produits"] if p["libelle"] == nom)
         article = {"type": "produit", "id": lire()["pro_id"], "quantite": 7}
-        hier, demain = (str(date.today() + timedelta(days=d)) for d in (-1, 1))
+        self.vendre([produit()], especes=14.55)
+        jour = date.fromisoformat(self.ok(self.employe.lire("ventes", "jour"))["ventes"][0]["date"])  # Celui de la station, pas de cette machine
+        hier, demain, semaine = (str(jour + timedelta(days=d)) for d in (-1, 1, 7))
         self.refus(422, self.gerant.faire("livraisons", "creer", date=hier, articles=[article]))
         self.refus(422, self.gerant.faire("livraisons", "creer", date=demain, articles=[article, article]))
-        self.ok(self.gerant.faire("livraisons", "creer", date=str(date.today()), intervalle=7, articles=[article]))
+        self.ok(self.gerant.faire("livraisons", "creer", date=str(jour), intervalle=7, articles=[article]))
         depart = lire()["stock"]
         with ThreadPoolExecutor(6) as pool:
             list(pool.map(lambda n: n.faire("livraisons", "avancer"), [connecte(3, "employe2") for _ in range(6)]))
         mienne = [l for l in self.ok(self.gerant.lire("livraisons", "liste"))["livraisons"] if l["contenu"] == nom]
         if mienne[-1]["etat"] == "termine":  # Avant 6 h, la livraison du jour n'est pas encore arrivée
             self.assertEqual(lire()["stock"], depart + 7)
-            self.assertEqual([l["date"] for l in mienne], [str(date.today() + timedelta(days=7)), str(date.today())])
+            self.assertEqual([l["date"] for l in mienne], [semaine, str(jour)])
             self.refus(409, self.gerant.faire("livraisons", "annuler", id=mienne[-1]["rea_id"]))
         self.ok(self.gerant.faire("livraisons", "annuler", id=mienne[0]["rea_id"]))
 
