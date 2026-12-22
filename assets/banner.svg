@@ -1,61 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230" width="100%" role="img" aria-label="FlowStation ERP — Gestion station-service multi-energies et management de projet BUT 2">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#090d16"/>
-      <stop offset="55%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#1e1b18"/>
-    </linearGradient>
-    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#f59e0b"/>
-      <stop offset="50%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-  </defs>
-  <rect width="920" height="230" rx="16" fill="url(#bg)" stroke="#334155" stroke-width="1.5"/>
-
-  <!-- Left: Animated fuel gauge bars -->
-  <g transform="translate(56, 56)">
-    <rect x="0" y="0" width="96" height="118" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1.5"/>
-    <text x="48" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#fbbf24">CUVES %</text>
-    <rect x="14" y="34" width="16" height="70" rx="3" fill="#1e293b"/>
-    <rect x="14" y="54" width="16" height="50" rx="3" fill="#f59e0b">
-      <animate attributeName="y" values="54;42;54" dur="3.6s" repeatCount="indefinite"/>
-      <animate attributeName="height" values="50;62;50" dur="3.6s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="40" y="34" width="16" height="70" rx="3" fill="#1e293b"/>
-    <rect x="40" y="64" width="16" height="40" rx="3" fill="#38bdf8">
-      <animate attributeName="y" values="64;48;64" dur="4.2s" repeatCount="indefinite"/>
-      <animate attributeName="height" values="40;56;40" dur="4.2s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="66" y="34" width="16" height="70" rx="3" fill="#1e293b"/>
-    <rect x="66" y="44" width="16" height="60" rx="3" fill="#34d399">
-      <animate attributeName="y" values="44;38;44" dur="3.0s" repeatCount="indefinite"/>
-      <animate attributeName="height" values="60;66;60" dur="3.0s" repeatCount="indefinite"/>
-    </rect>
-  </g>
-
-  <!-- Right: Animated EV / CCE energy ring -->
-  <g transform="translate(768, 58)">
-    <rect x="0" y="0" width="96" height="118" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.5"/>
-    <text x="48" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#7dd3fc">BORNE EV</text>
-    <circle cx="48" cy="68" r="28" fill="none" stroke="#1e293b" stroke-width="6"/>
-    <circle cx="48" cy="68" r="28" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="120 60" stroke-linecap="round">
-      <animateTransform attributeName="transform" type="rotate" from="0 48 68" to="360 48 68" dur="3.5s" repeatCount="indefinite"/>
-    </circle>
-    <polygon points="50,52 40,70 48,70 46,84 56,66 48,66" fill="#34d399"/>
-  </g>
-
-  <rect x="184" y="34" width="552" height="162" rx="14" fill="#090d16" fill-opacity="0.88" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.2"/>
-  <text x="460" y="72" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" letter-spacing="3" fill="#fbbf24">BUT INFORMATIQUE 2 · MANAGEMENT &amp; REALISATION (GROUPE 4B)</text>
-  <text x="460" y="118" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="800" font-size="40" fill="url(#titleGrad)">FLOWSTATION ERP</text>
-  <text x="460" y="148" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13.5" fill="#e2e8f0">Gestion station-service 4E · Automate 24/7 · Caisse &amp; Pilotage</text>
-
-  <g transform="translate(242,164)">
-    <rect x="0" y="0" width="136" height="22" rx="6" fill="#451a03" stroke="#f59e0b" stroke-opacity="0.6"/>
-    <text x="68" y="15" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#fde68a">Pompes &amp; Bornes EV</text>
-    <rect x="150" y="0" width="128" height="22" rx="6" fill="#083344" stroke="#38bdf8" stroke-opacity="0.6"/>
-    <text x="214" y="15" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#bae6fd">Cartes CCE &amp; TPE</text>
-    <rect x="292" y="0" width="144" height="22" rx="6" fill="#064e3b" stroke="#34d399" stroke-opacity="0.6"/>
-    <text x="364" y="15" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#a7f3d0">Management &amp; Sprints</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 390" role="img" aria-label="FlowStation : la pompe, la caisse et la gérance d'une station-service">
+<title>FlowStation</title>
+<style>text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+.v{animation:v 3.6s linear infinite}@keyframes v{to{transform:translateX(72px)}}
+.niveau{animation:n 12s ease-in-out infinite;transform:translateY(24px)}@keyframes n{0%{transform:translateY(24px)}45%,58%{transform:translateY(178px)}72%,100%{transform:translateY(24px)}}
+.alerte,.manque,.livre{opacity:0;animation:12s infinite}.alerte,.manque{animation-name:a}.livre{animation-name:l}
+@keyframes a{0%,38%,58%,100%{opacity:0}41%,56%{opacity:1}}@keyframes l{0%,57%,82%,100%{opacity:0}60%,78%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="f" x2="1" y2="1"><stop stop-color="#1a365d"/><stop offset="1" stop-color="#101d33"/></linearGradient><clipPath id="k"><rect width="1280" height="390" rx="14"/></clipPath></defs>
+<g clip-path="url(#k)"><rect width="1280" height="390" fill="url(#f)"/>
+<text x="72" y="182" font-size="82" font-weight="700" letter-spacing="-2" fill="#fff">Flow<tspan fill="#f39c12">Station</tspan></text>
+<text x="76" y="236" font-size="27" fill="#c3d0e0">La pompe, la caisse et la gérance,</text><text x="76" y="272" font-size="27" fill="#c3d0e0">dans la même station.</text>
+<clipPath id="c0"><rect x="652" y="92" width="108" height="196" rx="26"/></clipPath><rect x="652" y="92" width="108" height="196" rx="26" fill="#0c1a2e"/><g clip-path="url(#c0)"><g transform="translate(652 166)"><g><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#2ecc71" opacity=".45" style="animation-duration:5s"/><g transform="translate(-30 7)"><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#2ecc71"/></g></g></g><rect x="664" y="102" width="9" height="176" rx="4.500" fill="#fff" opacity=".13"/></g><rect x="652" y="92" width="108" height="196" rx="26" fill="none" stroke="#e8eef6" stroke-opacity=".5" stroke-width="3"/><text x="706" y="322" text-anchor="middle" font-size="19" fill="#c3d0e0">SP95-E10</text><clipPath id="c1"><rect x="794" y="92" width="108" height="196" rx="26"/></clipPath><rect x="794" y="92" width="108" height="196" rx="26" fill="#0c1a2e"/><g clip-path="url(#c1)"><g transform="translate(794 200)"><g><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#3498db" opacity=".45" style="animation-duration:5s"/><g transform="translate(-30 7)"><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#3498db"/></g></g></g><rect x="806" y="102" width="9" height="176" rx="4.500" fill="#fff" opacity=".13"/></g><rect x="794" y="92" width="108" height="196" rx="26" fill="none" stroke="#e8eef6" stroke-opacity=".5" stroke-width="3"/><text x="848" y="322" text-anchor="middle" font-size="19" fill="#c3d0e0">SP98</text><clipPath id="c2"><rect x="936" y="92" width="108" height="196" rx="26"/></clipPath><rect x="936" y="92" width="108" height="196" rx="26" fill="#0c1a2e"/><g clip-path="url(#c2)"><g transform="translate(936 92)"><g class="niveau"><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#f39c12" opacity=".45" style="animation-duration:5s"/><g transform="translate(-30 7)"><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#f39c12"/></g></g></g><rect x="948" y="102" width="9" height="176" rx="4.500" fill="#fff" opacity=".13"/></g><rect x="936" y="92" width="108" height="196" rx="26" fill="none" stroke="#e8eef6" stroke-opacity=".5" stroke-width="3"/><rect class="alerte" x="936" y="92" width="108" height="196" rx="26" fill="none" stroke="#e74c3c" stroke-width="5"/><g class="livre"><rect x="930" y="42" width="120" height="32" rx="16" fill="#2ecc71"/><text x="990" y="64" text-anchor="middle" font-size="17" font-weight="600" fill="#0c1a2e">Livraison</text></g><g class="manque"><rect x="930" y="42" width="120" height="32" rx="16" fill="#e74c3c"/><text x="990" y="64" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Plus que 8 %</text></g><text x="990" y="322" text-anchor="middle" font-size="19" fill="#c3d0e0">Gazole</text><clipPath id="c3"><rect x="1078" y="92" width="108" height="196" rx="26"/></clipPath><rect x="1078" y="92" width="108" height="196" rx="26" fill="#0c1a2e"/><g clip-path="url(#c3)"><g transform="translate(1078 123)"><g><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#1abc9c" opacity=".45" style="animation-duration:5s"/><g transform="translate(-30 7)"><path class="v" d="M-220 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0q18 -9 36 0t36 0V236H-220z" fill="#1abc9c"/></g></g></g><rect x="1090" y="102" width="9" height="176" rx="4.500" fill="#fff" opacity=".13"/></g><rect x="1078" y="92" width="108" height="196" rx="26" fill="none" stroke="#e8eef6" stroke-opacity=".5" stroke-width="3"/><text x="1132" y="322" text-anchor="middle" font-size="19" fill="#c3d0e0">E85</text>
+</g></svg>
