@@ -96,7 +96,7 @@ flowchart LR
 - **Les prix viennent du serveur.** La caisse n'envoie que des articles et des quantités ; un total qui ne tombe pas juste est refusé.
 - **Une vente, une transaction.** Les lignes, le stock et la carte cliente changent ensemble, même avec dix caisses à la fois.
 - **Un accord ne sert qu'une fois.** Sans réponse du terminal, pas de vente par carte.
-- **Un code se cherche mal.** Cinq erreurs bloquent un compte ou une carte dix minutes.
+- **Un code ne se devine pas.** Cinq erreurs bloquent un compte ou une carte dix minutes.
 - **Seul `code/` est servi.** Les règles, le SQL et la documentation restent hors de portée du navigateur.
 
 Le détail est dans l'[architecture](docs/ARCHITECTURE.md), l'historique dans les [changements](CHANGELOG.md).
