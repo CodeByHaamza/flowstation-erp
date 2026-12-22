@@ -29,7 +29,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `ApportsCredits` (
   `cce_id` int(11) NOT NULL,
-  `points_ajout` int(11) NOT NULL,
+  `points_ajout` decimal(10,2) NOT NULL,
   `date` date NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -52,7 +52,8 @@ CREATE TABLE `Bilan` (
   `date` date NOT NULL,
   `contenu` text NOT NULL,
   `nom_g` text NOT NULL,
-  `nom_dr` text NOT NULL
+  `nom_dr` text NOT NULL,
+  `statut` enum('brouillon','envoye') NOT NULL DEFAULT 'brouillon'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -62,6 +63,7 @@ CREATE TABLE `Bilan` (
 INSERT INTO `Bilan` (`bil_id`, `date`, `contenu`, `nom_g`, `nom_dr`) VALUES
 (2, '2026-03-31', 'Bilan mensuel : niveau des cuves SP95-E10 et Gazole nominal, deux reapprovisionnements planifies.', 'M. le Gérant', 'Direction Regionale'),
 (3, '2026-03-31', 'Controle qualite hebdomadaire : bornes de recharge rapide verifiees et operationnelles.', 'M. le Gérant', 'Direction Regionale');
+UPDATE `Bilan` SET `statut` = 'envoye';
 
 -- --------------------------------------------------------
 
@@ -114,7 +116,7 @@ INSERT INTO `Carburant` (`car_id`, `nom`, `prix`, `min_livrable`) VALUES
 (1, 'SP95-E10', 1.69, 5.00),
 (2, 'SP98', 1.82, 5.00),
 (3, 'Diesel (Gazole)', 1.70, 5.00),
-(4, 'E85 (Bioéthanol)', 55.00, 99.00);
+(4, 'E85 (Bioéthanol)', 0.85, 5.00);
 
 -- --------------------------------------------------------
 
@@ -128,17 +130,19 @@ CREATE TABLE `CCE` (
   `prenom` text NOT NULL,
   `email` varchar(255) NOT NULL,
   `tel` varchar(10) NOT NULL,
-  `code` varchar(6) DEFAULT NULL,
-  `credit` int(11) NOT NULL
-) ;
+  `code` varchar(255) DEFAULT NULL,
+  `credit` decimal(10,2) NOT NULL DEFAULT 0.00 CHECK (`credit` >= 0),
+  `essais` tinyint(4) NOT NULL DEFAULT 0,
+  `bloque_jusqu` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `CCE`
 --
 
 INSERT INTO `CCE` (`cce_id`, `nom`, `prenom`, `email`, `tel`, `code`, `credit`) VALUES
-(1, 'Test', 'Client', 'client@test.fr', '0600000000', '1111', 440),
-(2, 'Test2', 'Client2', 'client2@test.fr', '0600000000', '0000', 152),
+(1, 'Test', 'Client', 'client@test.fr', '0600000000', '$2y$10$3.VyqFHzPj0LsM1w6aQ1beDYsAIEjSSJZ0nWNLB73FwhyitZ6EqyG', 440),
+(2, 'Test2', 'Client2', 'client2@test.fr', '0600000000', '$2y$10$Y0IbM.aO0Wr8c/5q7aIGXONpQvnlAPnaaUDq0r54Rh2dSYjP0ON2u', 152),
 (6, 'Martin', 'Claire', 'claire.martin@flowstation.local', '0600000001', NULL, 25),
 (7, 'Bernard', 'Lucas', 'lucas.bernard@flowstation.local', '0600000002', NULL, 80),
 (9, 'Dupont', 'Alice', 'alice.dupont@flowstation.local', '0600000003', NULL, 120),
@@ -153,7 +157,8 @@ INSERT INTO `CCE` (`cce_id`, `nom`, `prenom`, `email`, `tel`, `code`, `credit`) 
 CREATE TABLE `ContenuCarTran` (
   `car_id` int(11) NOT NULL,
   `tran_id` int(11) NOT NULL,
-  `qte` decimal(10,2) NOT NULL
+  `qte` decimal(10,2) NOT NULL,
+  `montant` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -211,7 +216,8 @@ INSERT INTO `ContenuCarTran` (`car_id`, `tran_id`, `qte`) VALUES
 CREATE TABLE `ContenuElecTran` (
   `tran_id` int(11) NOT NULL,
   `elec_id` int(11) NOT NULL,
-  `qte` decimal(10,2) NOT NULL
+  `qte` decimal(10,2) NOT NULL,
+  `montant` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -233,7 +239,8 @@ INSERT INTO `ContenuElecTran` (`tran_id`, `elec_id`, `qte`) VALUES
 CREATE TABLE `ContenuProTran` (
   `tran_id` int(11) NOT NULL,
   `pro_id` varchar(6) NOT NULL,
-  `qte` decimal(10,2) NOT NULL
+  `qte` decimal(10,2) NOT NULL,
+  `montant` decimal(10,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -399,7 +406,8 @@ CREATE TABLE `FicheIncident` (
   `heure` time NOT NULL DEFAULT current_timestamp(),
   `type` enum('CLIENT','AUTRE','EQUIPEMENT','STOCK','INFRASTRUCTURE','INFORMATIQUE','SECURITE') NOT NULL DEFAULT 'AUTRE',
   `detail` text NOT NULL,
-  `solution` text NOT NULL
+  `solution` text NOT NULL,
+  `statut` enum('attente','archivee') NOT NULL DEFAULT 'attente'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -408,6 +416,7 @@ CREATE TABLE `FicheIncident` (
 
 INSERT INTO `FicheIncident` (`fich_id`, `date`, `heure`, `type`, `detail`, `solution`) VALUES
 (1, '2026-03-18', '17:10:00', 'EQUIPEMENT', 'Lecteur badge CCE borne 2 lent a la lecture.', 'Nettoyage du lecteur et redemarrage de la borne effectues.');
+UPDATE `FicheIncident` SET `statut` = 'archivee';
 
 -- --------------------------------------------------------
 
@@ -648,7 +657,9 @@ CREATE TABLE `TransactionsJours` (
   `type_paiement` enum('CB','ESPECE','CCE','MIXTE') NOT NULL,
   `prix` decimal(10,2) NOT NULL,
   `cce_id` int(11) DEFAULT NULL,
-  `detail_paiement` text DEFAULT NULL
+  `detail_paiement` text DEFAULT NULL,
+  `note` varchar(120) DEFAULT NULL,
+  `statut` enum('attente','validee') NOT NULL DEFAULT 'attente'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -738,6 +749,7 @@ INSERT INTO `TransactionsJours` (`tran_id`, `date`, `heure`, `num_caisse`, `num_
 (80, '2026-03-30', '15:16:37', 1, NULL, 'CB', 50.00, 1, NULL),
 (81, '2026-03-30', '15:19:20', 1, NULL, 'CB', 2.40, NULL, NULL),
 (82, '2026-03-30', '15:26:45', 1, NULL, 'MIXTE', 50.00, 1, 'CCE 40.0% (20.00€) + CB 60.0% (30.00€)');
+UPDATE `TransactionsJours` SET `statut` = 'validee';
 
 -- --------------------------------------------------------
 
@@ -747,20 +759,23 @@ INSERT INTO `TransactionsJours` (`tran_id`, `date`, `heure`, `num_caisse`, `num_
 
 CREATE TABLE `UserSIG` (
   `user_id` int(11) NOT NULL,
-  `mdp` text NOT NULL,
-  `is_gerant` tinyint(1) NOT NULL DEFAULT 0
+  `nom` varchar(80) NOT NULL,
+  `mdp` varchar(255) NOT NULL,
+  `is_gerant` tinyint(1) NOT NULL DEFAULT 0,
+  `essais` tinyint(4) NOT NULL DEFAULT 0,
+  `bloque_jusqu` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `UserSIG`
 --
 
-INSERT INTO `UserSIG` (`user_id`, `mdp`, `is_gerant`) VALUES
-(1, 'admin', 1),
-(2, 'employe1', 0),
-(3, 'employe2', 0),
-(4, 'employe3', 0),
-(5, 'employe4', 0);
+INSERT INTO `UserSIG` (`user_id`, `nom`, `mdp`, `is_gerant`) VALUES
+(1, 'M. le Gérant', '$2y$10$Dm6bT2YqLtHmZ9pp/Z2AQ.rkRDKH1/Km2StyJgZlfjxcNFnkUhQGK', 1),
+(2, 'Patrick Martin', '$2y$10$gwZ0mIqsSh33A.XS0O4gGOlRovoMV1M8ObDgNBET5SGQSowrbkGUy', 0),
+(3, 'Sofia Renard', '$2y$10$qpTgk2faTr9.yrW.z8Dm7.6HlHOSw7gkphK/UaUQ4S4fNd17DEXLS', 0),
+(4, 'Jonas Petit', '$2y$10$KvocwcA7Y3cFn34kJkMWPeIzDdw1dRsyTzigOfbljRqZq/9K3p4pC', 0),
+(5, 'Camille Durand', '$2y$10$fzjpju8NLIyvFz8ekpiPXeUTrH1MWMlBC.3S02MCd0CX7tzyGQzV6', 0);
 
 --
 -- Index pour les tables déchargées
@@ -873,7 +888,9 @@ ALTER TABLE `StockCarburant`
 -- Index pour la table `TransactionsJours`
 --
 ALTER TABLE `TransactionsJours`
-  ADD PRIMARY KEY (`tran_id`);
+  ADD PRIMARY KEY (`tran_id`),
+  ADD KEY `Ventes_du_jour` (`date`, `statut`),
+  ADD KEY `Carte_de_la_vente` (`cce_id`);
 
 --
 -- Index pour la table `UserSIG`
@@ -888,6 +905,12 @@ ALTER TABLE `UserSIG`
 --
 -- AUTO_INCREMENT pour la table `Bilan`
 --
+ALTER TABLE `TransactionsJours`
+  MODIFY `tran_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `FicheIncident`
+  MODIFY `fich_id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `Reapprovisionnement`
+  MODIFY `rea_id` int(11) NOT NULL AUTO_INCREMENT;
 ALTER TABLE `Bilan`
   MODIFY `bil_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
@@ -946,13 +969,52 @@ ALTER TABLE `ContenuReapproCarbu`
 -- Contraintes pour la table `HistoriqueApports`
 --
 ALTER TABLE `HistoriqueApports`
-  ADD CONSTRAINT `HistoriqueApports_ibfk_1` FOREIGN KEY (`cce_id`) REFERENCES `CCE` (`cce_id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `HistoriqueApports_ibfk_1` FOREIGN KEY (`cce_id`) REFERENCES `CCE` (`cce_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Contraintes pour la table `StockCarburant`
 --
 ALTER TABLE `StockCarburant`
   ADD CONSTRAINT `Stock_du_carburant` FOREIGN KEY (`car_id`) REFERENCES `Carburant` (`car_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `TransactionsJours`
+--
+ALTER TABLE `TransactionsJours`
+  ADD CONSTRAINT `Carte_de_la_vente` FOREIGN KEY (`cce_id`) REFERENCES `CCE` (`cce_id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- --------------------------------------------------------
+
+--
+-- Messagerie simulée avec la direction, et réglages de la station
+--
+CREATE TABLE `Courriel` (
+  `cou_id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `sens` enum('envoye','recu') NOT NULL,
+  `destinataire` varchar(120) NOT NULL,
+  `sujet` varchar(200) NOT NULL,
+  `message` text NOT NULL,
+  `date` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `Courriel` (`sens`, `destinataire`, `sujet`, `message`, `date`) VALUES
+('recu', 'gerant@station4e.fr', 'Remontée des documents de gestion', 'Bonjour,\n\nMerci de nous transmettre par cet outil vos clôtures, vos bilans et vos rapports d''incidents, avec les fichiers joints.\n\nCordialement,\nLa direction régionale', '2026-03-30 09:00:00');
+
+CREATE TABLE `PieceJointe` (
+  `pie_id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `cou_id` int(11) NOT NULL,
+  `nom` varchar(120) NOT NULL,
+  `fichier` char(32) NOT NULL,
+  CONSTRAINT `Piece_du_courriel` FOREIGN KEY (`cou_id`) REFERENCES `Courriel` (`cou_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `Parametre` (
+  `cle` varchar(40) NOT NULL PRIMARY KEY,
+  `valeur` varchar(120) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `Parametre` (`cle`, `valeur`) VALUES
+('minimum_recharge', '10');
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

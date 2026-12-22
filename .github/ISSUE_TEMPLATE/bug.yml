@@ -1,0 +1,30 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu.
+labels: [bug]
+body:
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce qui se passe
+      description: Et ce que tu attendais à la place.
+    validations: { required: true }
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire
+      placeholder: |
+        1. Passer un article en caisse
+        2. ...
+    validations: { required: true }
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Où ?
+      options: [Caisse, Pompes, Cartes clientes, Terminal de paiement, Automate, Gérance, Installation, Documentation]
+    validations: { required: true }
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal
+      description: Sortie de `docker compose logs`, sans mot de passe ni jeton.
+      render: text

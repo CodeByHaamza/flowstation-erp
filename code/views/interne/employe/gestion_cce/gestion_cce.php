@@ -1,6 +1,8 @@
 <?php
-// code/views/employe/gestion_cce.php
-session_start();
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../../src/bootstrap.php';
+exiger_page('employe');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -8,6 +10,7 @@ session_start();
     <meta charset="UTF-8">
     <title>Gestion CCE</title>
     <link rel="stylesheet" href="gestion_cce_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
 </head>
 <body>
 
@@ -66,6 +69,7 @@ session_start();
         </div>
     </div>
 
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="gestion_cce_logic.js"></script>
 </body>
 </html>

@@ -1,22 +1,4 @@
 <!DOCTYPE html>
-<!--
-    code/index.php — Portail d'entrée de l'ERP FlowStation
-
-    Cette page est le point d'accès principal de l'application.
-    Elle propose trois chemins distincts :
-
-    1. Accès ERP (login.php)
-       → Espace sécurisé pour les employés et le gérant.
-       → Requiert une authentification (user_id + mot de passe).
-
-    2. Caisse & TPE (views/client/tpe.php)
-       → Interface comptoir pour les transactions manuelles.
-       → Accessible sans connexion (client au comptoir).
-
-    3. Automate 24/7 (views/client/automate/index.php)
-       → Kiosque en libre-service pour carburant et bornes électriques.
-       → Accessible sans connexion, disponible en continu.
--->
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -42,7 +24,7 @@
 
         <!-- Actions secondaires : interfaces publiques (sans connexion requise) -->
         <div class="secondary-actions">
-            <!-- TPE Comptoir : pour les paiements manuels face au client -->
+            <!-- Le terminal du comptoir, réservé aux employés -->
             <a href="views/client/tpe.php" class="card card-active card-small">
                 <div class="icon">💳</div>
                 <h2>Caisse & TPE</h2>

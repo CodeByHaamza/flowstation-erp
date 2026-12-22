@@ -1,9 +1,9 @@
 <?php
-// code/logout.php
-session_start();
-session_destroy(); // On détruit la session
+declare(strict_types=1);
 
-// Redirection vers l'index racine (Accueil général) au lieu du login
-header("Location: index.php");
-exit();
-?>
+require __DIR__ . '/../src/bootstrap.php';
+
+ouvrir_session();
+$_SESSION = [];
+session_destroy();
+header('Location: index.php');

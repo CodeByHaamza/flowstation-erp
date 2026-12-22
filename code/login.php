@@ -22,7 +22,7 @@
         
         <div class="terminal-header">
             <span class="brand"><i class="fas fa-gas-pump"></i> STATION 4E - ACCÈS SÉCURISÉ</span>
-            <span class="clock"><?php echo date('H:i'); ?></span>
+            <span class="clock"><?= date('H:i') ?></span>
         </div>
 
      
@@ -37,22 +37,18 @@
                 </div>
 
                 <div class="card-body">
-                    <form action="api/auth.php" method="POST" style="display:flex; flex-direction:column; gap:15px;">
+                    <form id="connexion" style="display:flex; flex-direction:column; gap:15px;">
                         <div class="input-group">
                             <i class="fas fa-user"></i>
-                            <input type="text" name="identifiant" placeholder="Identifiant" required autocomplete="off">
+                            <input type="text" name="identifiant" placeholder="Identifiant" required autocomplete="username" inputmode="numeric">
                         </div>
 
                         <div class="input-group">
                             <i class="fas fa-key"></i>
-                            <input type="password" name="password" placeholder="Mot de passe" required>
+                            <input type="password" name="mot_de_passe" placeholder="Mot de passe" required autocomplete="current-password">
                         </div>
 
-                        <?php if (isset($_GET['error'])): ?>
-                            <div class="error-box">
-                                <i class="fas fa-exclamation-circle"></i> Identifiants incorrects
-                            </div>
-                        <?php endif; ?>
+                        <div id="erreur" class="error-box hidden" role="alert"></div>
 
                         <button type="submit" class="btn-maquette green">
                             Se Connecter <i class="fas fa-check"></i>
@@ -61,12 +57,14 @@
                 </div>
 
                 <div class="card-footer">
-                    Système v2.5 - Accès réservé au personnel
+                    Accès réservé au personnel
                 </div>
             </div>
 
         </div>
     </div>
 
+    <script src="js/commun.js"></script>
+    <script src="js/connexion.js"></script>
 </body>
 </html>

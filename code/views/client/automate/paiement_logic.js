@@ -1,242 +1,117 @@
-// views/client/automate/paiement_logic.js
+/* Le paiement à l'automate. L'énergie choisie est dans l'adresse ; le serveur garde l'autorisation, puis la page du service prend la suite. */
 
-let codeSaisi = "";
-let typePaiement = ""; // 'CB' ou 'CCE'
-let montantAPayer = 0;
-let urlRedirection = "index.php";
-let cardInserted = false;
+const demande = new URLSearchParams(location.search);
+const PAGE_DU_SERVICE = { carburant: 'pompe.php', electricite: 'borne.php' };
 
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Récupération des paramètres URL (Redirection et Montant)
-    const urlParams = new URLSearchParams(window.location.search);
-    
-    if(urlParams.has('redirect')) {
-        urlRedirection = decodeURIComponent(urlParams.get('redirect'));
-    }
-    
-    if(urlParams.has('montant')) {
-        montantAPayer = parseFloat(urlParams.get('montant'));
-    }
-});
+let moyen = '';          // 'cb' ou 'cce'
+let code = '';
+let carteInseree = false;
+let occupe = false;
 
-// --- NAVIGATION ET CHOIX DU MODE ---
-
-function choisirPaiement(type) {
-    typePaiement = type;
-    document.getElementById('ecran-choix').style.display = 'none';
-
-    if (type === 'CB') {
-        document.getElementById('ecran-cb').style.display = 'block';
-        ouvrirTPE("INSÉRER CARTE");
-    } else if (type === 'CCE') {
-        document.getElementById('ecran-cce').style.display = 'block';
-        document.getElementById('input-cce-id-borne').value = ""; // Reset du champ
-        ouvrirTPE("CARTE PRO SVP");
-    }
+if (!PAGE_DU_SERVICE[demande.get('type')]) {
+    window.location.replace('index.php');
 }
 
-function retourChoix() {
-    // Reset de l'interface
-    document.getElementById('tpe-drawer').classList.remove('open');
-    document.getElementById('ecran-cb').style.display = 'none';
-    document.getElementById('ecran-cce').style.display = 'none';
-    document.getElementById('ecran-choix').style.display = 'block';
-    
-    // Reset des variables
-    codeSaisi = "";
-    ejecterCarte(); // Si une carte est dedans, on l'enlève
+window.choisirPaiement = function(choix) {
+    moyen = choix.toLowerCase();
+    elt('ecran-choix').style.display = 'none';
+    elt(`ecran-${moyen}`).style.display = 'block';
+    elt('input-cce-id-borne').value = '';
+    ecran(moyen === 'cb' ? 'INSÉRER CARTE' : 'CARTE PRO SVP');
+    setTimeout(() => elt('tpe-drawer').classList.add('open'), 100);
+};
+
+window.retourChoix = function() {
+    if (occupe) return;
+    elt('tpe-drawer').classList.remove('open');
+    ['ecran-cb', 'ecran-cce'].forEach((id) => { elt(id).style.display = 'none'; });
+    elt('ecran-choix').style.display = 'block';
+    poserCarte(false);
+};
+
+function ecran(message, etat = '') {
+    elt('tpe-display').innerText = message;
+    elt('tpe-display').className = etat;
 }
 
-// --- GESTION DU TIROIR TPE ---
+function poserCarte(inseree) {
+    carteInseree = inseree;
+    code = '';
+    elt('tpe-card-obj').classList.toggle('inserted', inseree);
+    elt('btn-insert-card').innerText = inseree ? '👇 RETIRER CARTE' : '👆 INSÉRER CARTE';
+    elt('btn-insert-card').style.backgroundColor = inseree ? '#c0392b' : '#f39c12';
+}
 
-function ouvrirTPE(msgInitial) {
-    const drawer = document.getElementById('tpe-drawer');
-    const screen = document.getElementById('tpe-display');
-    
-    screen.innerHTML = msgInitial;
-    screen.classList.remove('success', 'error');
-    
+function demanderCode() {
+    code = '';
+    occupe = false;
+    ecran('CODE : ');
+}
+
+function refuser(message, ensuite) {
+    occupe = true;
+    ecran(message, 'error');
     setTimeout(() => {
-        drawer.classList.add('open');
-    }, 100);
+        occupe = false;
+        ensuite();
+    }, 2000);
 }
 
-// --- INTERACTION CARTE (Animation) ---
+function recommencer() {
+    poserCarte(false);
+    ecran(moyen === 'cb' ? 'INSÉRER CARTE' : 'CARTE PRO SVP');
+}
 
-function gererCarte() {
-    const cardObj = document.getElementById('tpe-card-obj');
-    const btn = document.getElementById('btn-insert-card');
-    
-    // Si on est en mode CCE, on oblige le client à taper son numéro sur la borne d'abord
-    if(typePaiement === 'CCE' && !cardInserted) {
-        const idSaisi = document.getElementById('input-cce-id-borne').value.trim();
-        if(idSaisi === "") {
-            alert("Veuillez saisir votre numéro de carte sur l'écran de la borne avant de l'insérer.");
-            return;
+window.gererCarte = async function() {
+    if (occupe) return;
+    if (carteInseree) {
+        recommencer();
+        return;
+    }
+    const carte = elt('input-cce-id-borne').value.trim();
+    if (moyen === 'cce' && !carte) {
+        alert('Saisissez d\'abord votre numéro de carte sur l\'écran de la borne.');
+        return;
+    }
+    poserCarte(true);
+    occupe = true;
+    ecran('LECTURE PUCE...');
+    try {
+        if (moyen === 'cce' && (await lire('cartes', 'etat', { carte })).sans_code) {
+            refuser('CODE À CRÉER EN CAISSE', recommencer);
+        } else {
+            demanderCode();
         }
+    } catch (erreur) {
+        refuser(ecranRefus(erreur), recommencer);
     }
-
-    if(!cardInserted) {
-        cardObj.classList.add('inserted');
-        btn.innerHTML = "👇 RETIRER CARTE";
-        btn.style.backgroundColor = "#c0392b"; // Rouge
-        cardInserted = true;
-        demarrerProcessusPaiement();
-    } else {
-        ejecterCarte();
-    }
-}
-
-function ejecterCarte() {
-    const cardObj = document.getElementById('tpe-card-obj');
-    const btn = document.getElementById('btn-insert-card');
-    
-    if(cardObj) cardObj.classList.remove('inserted');
-    if(btn) {
-        btn.innerHTML = "👆 INSÉRER CARTE";
-        btn.style.backgroundColor = "#f39c12"; // Orange
-    }
-    cardInserted = false;
-    codeSaisi = "";
-}
-
-// --- LOGIQUE MÉTIER PAIEMENT ---
-
-function demarrerProcessusPaiement() {
-    if(typePaiement === 'CB') {
-        setTimeout(() => {
-            updateEcranTPE("CODE PIN: ");
-        }, 1000);
-    } else {
-        // Mode CCE : On interroge l'API pour voir si la carte existe
-        updateEcranTPE("LECTURE PUCE...");
-        const cceId = document.getElementById('input-cce-id-borne').value.trim();
-
-        setTimeout(() => {
-            fetch(`../../../api/cce.php?action=check&cce_id=${cceId}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        updateEcranTPE("CODE PIN: "); // La carte est bonne, on demande le code
-                    } else {
-                        updateEcranTPE("CARTE INVALIDE");
-                        document.getElementById('tpe-display').classList.add('error');
-                        setTimeout(() => {
-                            document.getElementById('tpe-display').classList.remove('error');
-                            ejecterCarte();
-                            updateEcranTPE("CARTE PRO SVP");
-                        }, 2000);
-                    }
-                })
-                .catch(err => {
-                    updateEcranTPE("ERREUR RÉSEAU");
-                    setTimeout(() => ejecterCarte(), 2000);
-                });
-        }, 1000);
-    }
-}
-
-// --- CLAVIER TPE ---
+};
 
 window.tpePress = function(chiffre) {
-    if(!cardInserted) return; 
-    
-    if(codeSaisi.length < 4) {
-        codeSaisi += chiffre;
-        let mask = "CODE PIN: " + "*".repeat(codeSaisi.length);
-        updateEcranTPE(mask);
-    }
+    if (!carteInseree || occupe || code.length === 4) return;
+    code += chiffre;
+    ecran(`CODE : ${'*'.repeat(code.length)}`);
 };
 
 window.tpeCancel = function() {
-    if(!cardInserted) return;
-    codeSaisi = "";
-    updateEcranTPE("CODE PIN: ");
+    if (carteInseree && !occupe) demanderCode();
 };
 
-window.tpeValidate = function() {
-    if(!cardInserted) return;
-
-    if(codeSaisi.length < 4) {
-        updateEcranTPE("CODE INCOMPLET");
-        setTimeout(() => updateEcranTPE("CODE PIN: " + "*".repeat(codeSaisi.length)), 1000);
+window.tpeValidate = async function() {
+    if (!carteInseree || occupe) return;
+    if (code.length < 4) {
+        refuser('CODE INCOMPLET', demanderCode);
         return;
     }
-
-    updateEcranTPE("VÉRIFICATION...");
-    
-    // ROUTAGE DE L'API SELON LE MODE DE PAIEMENT
-    if (typePaiement === 'CB') {
-        // Paiement CB classique
-        fetch('../../../api/banque.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: `code=${codeSaisi}&montant=${montantAPayer}&action=paiement`
-        })
-        .then(response => response.json())
-        .then(data => {
-            if(data.status === 'success' || (codeSaisi === '1234')) {
-                validationReussie();
-            } else {
-                erreurPaiement("CODE FAUX ❌");
-            }
-        })
-        .catch(err => erreurPaiement("ERREUR RÉSEAU"));
-
-    } else if (typePaiement === 'CCE') {
-        // Paiement Carte Pro CCE
-        const cceId = document.getElementById('input-cce-id-borne').value.trim();
-        const formData = new FormData();
-        formData.append('code', codeSaisi);
-        formData.append('montant', montantAPayer);
-
-        fetch(`../../../api/cce.php?action=debit&cce_id=${cceId}`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                validationReussie();
-            } else if (data.status === 'no_funds') {
-                erreurPaiement("FONDS INSUFF.");
-            } else {
-                erreurPaiement("CODE FAUX ❌");
-            }
-        })
-        .catch(err => erreurPaiement("ERREUR RÉSEAU"));
+    occupe = true;
+    ecran('VÉRIFICATION...');
+    try {
+        const carte = moyen === 'cce' ? { carte: elt('input-cce-id-borne').value.trim() } : {};
+        await faire('automate', 'payer', { type: demande.get('type'), id: demande.get('id'), moyen, code, ...carte });
+        ecran('PAIEMENT ACCEPTÉ ✅', 'success');
+        setTimeout(() => ecran('RETIREZ CARTE', 'success'), 1200);
+        setTimeout(() => { window.location.replace(PAGE_DU_SERVICE[demande.get('type')]); }, 2400);
+    } catch (erreur) {
+        refuser(ecranRefus(erreur), erreur.motif === 'code' ? demanderCode : recommencer);
     }
 };
-
-function erreurPaiement(message) {
-    updateEcranTPE(message);
-    document.getElementById('tpe-display').classList.add('error');
-    setTimeout(() => {
-        codeSaisi = "";
-        document.getElementById('tpe-display').classList.remove('error');
-        updateEcranTPE("CODE PIN: ");
-    }, 1500);
-}
-
-function updateEcranTPE(txt) {
-    document.getElementById('tpe-display').innerHTML = txt;
-}
-
-// --- SUCCÈS ET REDIRECTION ---
-
-function validationReussie() {
-    updateEcranTPE("PAIEMENT OK ✅");
-    document.getElementById('tpe-display').classList.add('success');
-    
-    setTimeout(() => {
-        updateEcranTPE("RETIREZ CARTE");
-        setTimeout(() => {
-             window.location.href = urlRedirection;
-        }, 2000);
-    }, 1500);
-}
-
-function fermerErreur() {
-    const modal = document.getElementById('modal-erreur-paiement');
-    if(modal) modal.style.display = 'none';
-}

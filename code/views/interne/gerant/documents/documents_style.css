@@ -1,13 +1,13 @@
-body { font-family: Arial, sans-serif; background-color: #e2f0f9; margin: 0; padding: 20px; color: #333; height: 100vh; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background-color: #e2f0f9; margin: 0; padding: 12px; color: #333; height: 100vh; box-sizing: border-box; }
 
 /* En-têtes principaux style Maquette */
 .main-header {
-    background: #3498db; color: white; padding: 15px 20px; font-size: 24px;
+    background: #3498db; color: white; padding: 10px 15px; font-size: 18px;
     border-radius: 4px; border: 1px solid #2980b9; margin-bottom: 15px;
 }
 
 /* Structure globale : on utilise un max-height pour ne pas déborder des petits onglets */
-.layout-container { display: flex; gap: 20px; height: calc(100% - 80px); min-height: 350px; }
+.layout-container { display: flex; gap: 12px; height: calc(100% - 60px); min-height: 280px; }
 
 /* Listes de documents (gauche) */
 .list-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
@@ -23,10 +23,10 @@ body { font-family: Arial, sans-serif; background-color: #e2f0f9; margin: 0; pad
 .file-item:hover { background: #f9f9f9; }
 
 /* Boutons */
-.btn-import { background: #f39c12; color: white; border: none; padding: 10px; border-radius: 4px; margin-top: 5px; cursor: pointer; width: 60%; align-self: center; font-weight: bold; flex-shrink: 0; }
+.btn-import { background: #f39c12; color: white; border: none; padding: 10px; border-radius: 4px; margin-top: 5px; cursor: pointer; width: 100%; font-weight: bold; flex-shrink: 0; }
 .btn-import:hover { background: #e67e22; }
 
-.action-panel { display: flex; flex-direction: column; justify-content: center; gap: 20px; width: 200px; }
+.action-panel { display: flex; flex-direction: column; justify-content: center; gap: 12px; width: 130px; }
 .btn-send { background: #3498db; color: white; border: none; padding: 15px 10px; border-radius: 4px; cursor: pointer; text-align: center; font-size: 13px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
 .btn-send:hover { background: #2980b9; }
 

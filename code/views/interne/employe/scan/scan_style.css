@@ -1,4 +1,3 @@
-/* code/views/employe/scan_style.css */
 body { font-family: 'Segoe UI', sans-serif; overflow: hidden; }
 
 .caisse-interface {
@@ -15,23 +14,23 @@ body { font-family: 'Segoe UI', sans-serif; overflow: hidden; }
 
 .main-content { display: flex; gap: 15px; flex: 1; overflow: hidden; }
 
-.panier-container { flex: 2; border: 2px solid #bdc3c7; background: #fff; display: flex; flex-direction: column; border-radius: 5px; overflow: hidden; }
+.panier-container { flex: 1; border: 2px solid #bdc3c7; background: #fff; display: flex; flex-direction: column; border-radius: 5px; overflow: hidden; }
 
 /* --- ALIGNEMENT PARFAIT DU PANIER (GRID) --- */
 .panier-header, .product-row {
     display: grid;
-    /* 5 colonnes : Nom (prend l'espace restant) | Prix (70px) | Sel. (40px) | Qté (80px) | Poubelle (40px) */
-    grid-template-columns: 1fr 70px 40px 80px 40px; 
+    /* Nom | Prix | Sel. | Qté | Retirer */
+    grid-template-columns: 1fr 64px 28px 54px 22px;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     box-sizing: border-box;
 }
 
 .panier-header { 
     background: #ecf0f1; 
     border-bottom: 2px solid #bdc3c7; 
-    padding: 10px 15px; 
-    font-weight: bold; 
+    padding: 8px 10px;
+    font-weight: bold;
     font-size: 0.9em; 
 }
 
@@ -42,9 +41,9 @@ body { font-family: 'Segoe UI', sans-serif; overflow: hidden; }
 }
 
 .product-row { 
-    padding: 10px 15px; 
-    border-bottom: 1px solid #eee; 
-    font-size: 1em; 
+    padding: 6px 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 0.92em;
 }
 .product-row:hover { background: #f0f8ff; }
 .product-row.deselected { opacity: 0.6; background: #f5f5f5; }
@@ -58,8 +57,9 @@ body { font-family: 'Segoe UI', sans-serif; overflow: hidden; }
 
 /* Ajustement du champ quantité */
 .product-row input[type="number"] { 
-    width: 50px; 
-    padding: 5px; 
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px 2px;
     text-align: center; 
     border: 1px solid #bdc3c7;
     border-radius: 4px;
@@ -67,8 +67,16 @@ body { font-family: 'Segoe UI', sans-serif; overflow: hidden; }
 
 .btn-trash { background: none; border: none; color: #e74c3c; cursor: pointer; padding: 5px; border-radius: 50%; }
 
-.actions-container { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 5px; }
+.actions-container { width: 190px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 5px; }
 .spacer { flex: 1; }
+
+.payment-zone { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; border-top: 2px dashed #bdc3c7; }
+.btn-pay { padding: 12px 4px; border: none; border-radius: 8px; font-weight: bold; color: white; cursor: pointer; transition: opacity 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.btn-pay:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(100%); }
+.btn-pay.cb { background: #3498db; }
+.btn-pay.cce { background: #f39c12; }
+.btn-pay.cash { background: #27ae60; }
+.btn-pay.mixte { background: #8e44ad; }
 
 .btn-maquette { border: none; border-radius: 6px; padding: 10px; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); text-transform: uppercase; font-size: 0.9em;}
 .btn-maquette:active { transform: translateY(2px); box-shadow: none; }

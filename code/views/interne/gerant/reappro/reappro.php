@@ -1,9 +1,16 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../../src/bootstrap.php';
+exiger_page('gerant');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Gérant - Réapprovisionnement</title>
     <link rel="stylesheet" href="reappro_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
 </head>
 <body>
 
@@ -11,7 +18,7 @@
         
         <div class="master-pane">
             <div class="master-header">
-                <h2 style="margin:0; color:#1a365d;">Réapprovisionnements</h2>
+                <h2 style="margin:0; color:#1a365d; font-size:1.15em;">Commandes</h2>
                 <button class="btn-create" onclick="openCreateView()">+ Nouveau</button>
             </div>
             
@@ -106,7 +113,7 @@
                 </div>
                 
                 <div class="create-actions">
-                    <button class="btn-attente" onclick="saveNewReappro('inactif', null)">Mettre en attente (Sans date)</button>
+                    <button class="btn-attente" onclick="saveNewReappro()">Mettre en attente (Sans date)</button>
                     <button class="btn-programmer" onclick="openDateModal()">Programmer une date</button>
                 </div>
             </div>
@@ -148,6 +155,7 @@
         </div>
     </div>
 
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="reappro_logic.js"></script>
 </body>
 </html>

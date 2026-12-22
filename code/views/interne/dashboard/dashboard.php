@@ -1,13 +1,8 @@
 <?php
-// code/views/interne/dashboard/dashboard.php
-session_start();
-if (!isset($_SESSION['user_id'])) { 
-    header("Location: ../../../login.php"); 
-    exit(); 
-}
-$nom = isset($_SESSION['user_name']) ? $_SESSION['user_name'] : 'Employé';
-$is_gerant = isset($_SESSION['is_gerant']) && $_SESSION['is_gerant'] == 1;
-$user_id = $_SESSION['user_id'];
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../src/bootstrap.php';
+exiger_page('employe');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,16 +11,17 @@ $user_id = $_SESSION['user_id'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mosaïque ERP - Station 4E</title>
     <link rel="stylesheet" href="dashboard_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script>
-        const currentUserId = "<?php echo $user_id; ?>";
+        const currentUserId = <?= (int) $_SESSION['user_id'] ?>;
     </script>
 </head>
 <body>
 <div id="alert-container" class="alert-container"></div>
 
     <div class="nav-bar-global">
-        <span class="user-badge"><i class="fas fa-user-circle"></i> <?php echo htmlspecialchars($nom); ?></span>
+        <span class="user-badge"><i class="fas fa-user-circle"></i> <?= e($_SESSION['nom']) ?></span>
         
         <div class="view-switcher nav-left-center" id="switcher-layout">
             <button id="btn-layout-gauche" class="btn-view" onclick="switchLayoutSide('gauche')"><i class="fas fa-arrow-left"></i> Gauche</button>
@@ -34,12 +30,12 @@ $user_id = $_SESSION['user_id'];
 
         <div class="view-switcher nav-center" id="switcher-role">
             <button id="btn-view-employe" class="btn-view active" onclick="switchRoleView('employe')"><i class="fas fa-user-tie"></i> Vue Employé</button>
-            <?php if ($is_gerant): ?>
+            <?php if (est_gerant()): ?>
                 <button id="btn-view-gerant" class="btn-view" onclick="switchRoleView('gerant')"><i class="fas fa-chart-line"></i> Vue Gérant</button>
             <?php endif; ?>
         </div>
 
-        <?php if ($is_gerant): ?>
+        <?php if (est_gerant()): ?>
         <div class="view-switcher nav-right-center hidden" id="switcher-page">
             <button id="btn-page-1" class="btn-view active" onclick="switchGerantPage(1)">1ère page</button>
             <button id="btn-page-2" class="btn-view" onclick="switchGerantPage(2)">2ème page</button>
@@ -97,7 +93,7 @@ $user_id = $_SESSION['user_id'];
             </div>
         </div>
 
-        <?php if ($is_gerant): ?>
+        <?php if (est_gerant()): ?>
         <div class="gerant-pages-wrapper hidden-mosaic" id="gerant-wrapper">
             <div class="gerant-slider" id="gerant-slider">
                 
@@ -242,6 +238,7 @@ $user_id = $_SESSION['user_id'];
         </div>
     </div>
 
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="dashboard_logic.js"></script>
 </body>
 </html>

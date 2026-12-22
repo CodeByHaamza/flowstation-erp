@@ -1,0 +1,7 @@
+.git
+.github
+assets
+docs
+tests
+*.md
+.env*

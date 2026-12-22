@@ -1,9 +1,8 @@
 <?php
-session_start();
-if (!isset($_SESSION['user_id']) || $_SESSION['is_gerant'] != 1) {
-    exit('Accès refusé');
-}
-$current_user_name = isset($_SESSION['user_name']) ? $_SESSION['user_name'] : '';
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../../src/bootstrap.php';
+exiger_page('gerant');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -12,6 +11,7 @@ $current_user_name = isset($_SESSION['user_name']) ? $_SESSION['user_name'] : ''
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bilan Qualité</title>
     <link rel="stylesheet" href="bilan_qualite_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -51,7 +51,7 @@ $current_user_name = isset($_SESSION['user_name']) ? $_SESSION['user_name'] : ''
                 <div class="form-row" style="display:flex; gap:15px;">
                     <div class="form-group" style="flex:1;">
                         <label for="nom_g">Gérant présent</label>
-                        <input type="text" id="nom_g" name="nom_g" value="<?php echo htmlspecialchars($current_user_name); ?>" required>
+                        <input type="text" id="nom_g" name="nom_g" value="<?= e($_SESSION['nom']) ?>" required>
                     </div>
                     <div class="form-group" style="flex:1;">
                         <label for="nom_dr">Représentant DR</label>
@@ -66,7 +66,7 @@ $current_user_name = isset($_SESSION['user_name']) ? $_SESSION['user_name'] : ''
 
                 <div class="form-actions" id="form-actions" style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:15px; border-top:1px solid #eee;">
                     <button type="button" id="btn-save-draft" class="btn btn-warning"><i class="fas fa-save"></i> Enregistrer Brouillon</button>
-                    <button type="submit" id="btn-submit-final" class="btn btn-success"><i class="fas fa-database"></i> Valider et Pousser</button>
+                    <button type="submit" id="btn-submit-final" class="btn btn-success"><i class="fas fa-paper-plane"></i> Envoyer</button>
                 </div>
             </form>
         </div>
@@ -76,6 +76,7 @@ $current_user_name = isset($_SESSION['user_name']) ? $_SESSION['user_name'] : ''
         <span id="popup-message"></span>
     </div>
 
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="bilan_qualite_logic.js"></script>
 </body>
 </html>

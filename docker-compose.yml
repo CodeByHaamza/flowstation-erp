@@ -3,6 +3,7 @@ services:
     image: mariadb:11.4
     restart: unless-stopped
     environment:
+      TZ: Europe/Paris
       MARIADB_DATABASE: ${DB_NAME:-flowstation}
       MARIADB_USER: ${DB_USER:-flowstation}
       MARIADB_PASSWORD: ${DB_PASS:-flowstation}
@@ -22,12 +23,13 @@ services:
     ports:
       - "${APP_PORT:-8081}:80"
     environment:
-      APP_ENV: ${APP_ENV:-development}
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-flowstation}
       DB_USER: ${DB_USER:-flowstation}
       DB_PASS: ${DB_PASS:-flowstation}
+    volumes:
+      - flowstation_pieces:/var/lib/flowstation
     healthcheck:
       test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1/health.php') === false ? 1 : 0);\""]
       interval: 10s
@@ -39,3 +41,4 @@ services:
 
 volumes:
   flowstation_db_data:
+  flowstation_pieces:

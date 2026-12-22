@@ -1,112 +1,43 @@
-let uploadedFiles = [];
+/* Écrire à la direction régionale, avec des pièces jointes. Seules les pièces cochées partent. */
 
-document.addEventListener('DOMContentLoaded', () => {
-    const btnImport = document.getElementById('btn-import');
-    const fileInput = document.getElementById('file-input');
+let pieces = [];  // { fichier, choisie }
 
-    // Déclenche l'input file caché
-    btnImport.addEventListener('click', () => {
-        fileInput.click();
-    });
+elt('btn-import').onclick = () => elt('file-input').click();
+elt('file-input').onchange = ({ target }) => {
+    pieces.push(...[...target.files].map((fichier) => ({ fichier, choisie: true })));
+    target.value = ''; // Le même fichier peut être choisi de nouveau
+    afficherPieces();
+};
 
-    // Ajoute les nouveaux fichiers à notre liste en mémoire
-    fileInput.addEventListener('change', (e) => {
-        for (let i = 0; i < e.target.files.length; i++) {
-            uploadedFiles.push({
-                file: e.target.files[i],
-                selected: true // Coché par défaut selon la maquette
-            });
-        }
-        renderFileList();
-        fileInput.value = ""; // Reset pour permettre de re-sélectionner le même fichier
-    });
-});
-
-function renderFileList() {
-    const container = document.getElementById('file-list-container');
-    if (uploadedFiles.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:20px; color:#7f8c8d;">Aucun document importé.</div>`;
-        return;
-    }
-
-    container.innerHTML = '';
-    uploadedFiles.forEach((item, index) => {
-        const div = document.createElement('div');
+function afficherPieces() {
+    elt('file-list-container').replaceChildren(...pieces.map((piece) => {
+        const div = document.createElement('label');
         div.className = 'file-item';
-        
-        const label = document.createElement('span');
-        label.textContent = item.file.name;
-        
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = item.selected;
-        checkbox.onchange = (e) => {
-            uploadedFiles[index].selected = e.target.checked;
-        };
-
-        div.appendChild(label);
-        div.appendChild(checkbox);
-        container.appendChild(div);
-    });
-}
-
-window.sendMail = function(targetEmail) {
-    const subject = document.getElementById('mail-subject').value.trim();
-    const message = document.getElementById('mail-message').value.trim();
-
-    if (!subject || !message) {
-        showPopup("Veuillez remplir le sujet et le message.", false);
-        return;
+        div.innerHTML = `<span>${echapper(piece.fichier.name)}</span><input type="checkbox" ${piece.choisie ? 'checked' : ''}>`;
+        div.querySelector('input').onchange = ({ target }) => { piece.choisie = target.checked; };
+        return div;
+    }));
+    if (!pieces.length) {
+        elt('file-list-container').innerHTML = '<div style="text-align:center; padding:20px; color:#7f8c8d;">Aucun document importé.</div>';
     }
-
-    const formData = new FormData();
-    formData.append('action', 'send');
-    formData.append('to', targetEmail);
-    formData.append('subject', subject);
-    formData.append('message', message);
-
-    // On n'ajoute que les fichiers cochés
-    uploadedFiles.forEach(item => {
-        if (item.selected) {
-            formData.append('attachments[]', item.file);
-        }
-    });
-
-    // Indication visuelle de chargement
-    showPopup("Envoi en cours...", true);
-
-    fetch('../../../../api/mail_service.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === 'success') {
-            showPopup(data.message, true);
-            // On vide tout après envoi réussi
-            document.getElementById('mail-subject').value = '';
-            document.getElementById('mail-message').value = '';
-            uploadedFiles = [];
-            renderFileList();
-            
-            if (window.parent) {
-                window.parent.postMessage({action: 'RELOAD_MAILS'}, '*');
-            }
-        } else {
-            showPopup(data.message, false);
-        }
-    })
-    .catch(err => {
-        showPopup("Erreur du service de messagerie.", false);
-    });
 }
 
-function showPopup(message, isSuccess) {
-    const popupFeedback = document.getElementById('popup-feedback');
-    const popupMessage = document.getElementById('popup-message');
-    
-    popupMessage.textContent = message;
-    popupFeedback.className = `popup ${isSuccess ? 'success' : 'error'}`;
-    popupFeedback.classList.remove('hidden');
-    setTimeout(() => popupFeedback.classList.add('hidden'), 4000);
-}
+window.sendMail = async function(destinataire) {
+    const courriel = new FormData();
+    courriel.append('destinataire', destinataire);
+    courriel.append('sujet', elt('mail-subject').value);
+    courriel.append('message', elt('mail-message').value);
+    pieces.filter((piece) => piece.choisie).forEach(({ fichier }) => courriel.append('pieces[]', fichier));
+    notifier('Envoi en cours...');
+    try {
+        await faire('courriels', 'envoyer', courriel);
+        notifier('Message envoyé.');
+        elt('mail-subject').value = '';
+        elt('mail-message').value = '';
+        pieces = [];
+        afficherPieces();
+        diffuser('courriels_modifies');
+    } catch (erreur) {
+        notifier(erreur.message, false);
+    }
+};

@@ -1,6 +1,5 @@
 .env
 .env.local
-code/data/
 *.log
 .vscode/
 .idea/
