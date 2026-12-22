@@ -66,7 +66,7 @@
                     <h2 class="titre-service" style="margin-bottom:20px;">Souhaitez-vous un reçu ?</h2>
                     <div style="display:flex; gap:20px; justify-content:center;">
                         <button class="btn-servir" style="padding:15px 30px; border:none; border-radius:8px; color:white; font-weight:bold; cursor:pointer;" onclick="lancerSequenceImpressionAutomate()">OUI !</button>
-                        <button class="btn-ranger" style="padding:15px 30px; border:none; border-radius:8px; color:white; font-weight:bold; cursor:pointer;" onclick="quitterAutomate()">NON</button>
+                        <button class="btn-ranger" style="padding:15px 30px; border:none; border-radius:8px; color:white; font-weight:bold; cursor:pointer;" onclick="quitter()">NON</button>
                     </div>
                     <p style="font-size:0.8em; color:#7f8c8d; margin-top:15px;">Sans réponse, retour accueil dans 1 min.</p>
                 </div>
@@ -76,26 +76,15 @@
                 <div class="modal-box" style="border-top-color: #e74c3c;">
                     <div style="background: #ff3b30; color: white; padding: 10px; border-radius: 5px; font-weight: bold; margin-bottom: 15px;">⚠️ Erreur impression</div>
                     <p>L'imprimante ne répond pas.</p>
-                    <button class="btn-servir" style="margin-top:15px; border:none; padding:10px 20px; border-radius:5px; color:white; font-weight:bold; cursor:pointer;" onclick="quitterAutomate()">Fermer</button>
+                    <button class="btn-servir" style="margin-top:15px; border:none; padding:10px 20px; border-radius:5px; color:white; font-weight:bold; cursor:pointer;" onclick="quitter()">Fermer</button>
                 </div>
             </div>
 
-            <div id="receipt-anim-container" class="receipt-container hidden">
-                <div class="receipt-paper-anim" id="printable-area">
-                    <div class="r-logo">STATION 4E</div>
-                    <div class="r-header">Reçu Automate<br><span id="r-date"></span></div>
-                    <div class="r-dashed"></div>
-                    <div id="r-items-automate"></div>
-                    <div class="r-dashed"></div>
-                    <div class="r-total">TOTAL: <span id="r-total-automate"></span></div>
-                    <div class="r-mode">Mode: Automate 24/7</div>
-                    <div class="r-footer">Merci et à bientôt !</div>
-                    <div class="r-barcode">|||| |||| || ||||</div>
-                </div>
-            </div>
         </div>
         <div class="footer">© Projet 4E 2025/2026 Terminal Distributeur Energie</div>
     </div>
-    <script src="automate_logic.js"></script>
+    <script src="../../../js/commun.js"></script>
+    <script src="recu.js"></script>
+    <script src="pompe_logic.js"></script>
 </body>
 </html>

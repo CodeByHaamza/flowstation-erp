@@ -1,148 +1,94 @@
-// views/client/automate/borne_logic.js
+/* La borne de recharge. Le client choisit sa charge, paie, puis se branche. La charge demandée attend dans l'onglet pendant le paiement. */
 
-// --- VARIABLES ---
-const PRIX_KWH_RAPIDE = 0.60;
-const PRIX_KWH_LENT = 0.30;
-const CAPACITE_BATTERIE_KWH = 50; 
-const KWH_PAR_KM = 0.15; 
+const BATTERIE_KWH = 50;
+const PUISSANCE = { rapide: 50, lente: 7 };  // En kW
+const MINUTES_PAR_SECONDE = 5;               // La charge défile en accéléré
+const CLE_CHARGE = 'charge_demandee';
 
-let etat = {
-    vitesse: 'rapide', 
-    typeChoix: 'montant', 
-    prixKwh: 0.60,
-    batterieInitialePct: Math.floor(Math.random() * 40) + 10, 
-    cibleKwh: 0, kwhLivres: 0, prixActuel: 0, tempsEcouleSec: 0,
-    intervalCharge: null
-};
+const batterie = Math.floor(Math.random() * 40) + 10;  // En pourcentage, à l'arrivée
+let tarifs = {};
+let choix = null;     // L'électricité choisie, telle que le catalogue la donne
+let recu = null;
 
-// --- NAVIGATION ---
-// Cette fonction est appelée par les boutons "Retour" du HTML
 window.showScreen = function(id) {
-    document.querySelectorAll('.step-screen').forEach(el => el.style.display = 'none');
-    document.getElementById(id).style.display = 'flex';
+    document.querySelectorAll('.step-screen').forEach((vue) => { vue.style.display = vue.id === id ? 'flex' : 'none'; });
 };
 
-// --- INIT ---
-document.addEventListener('DOMContentLoaded', () => {
-    // 10% de chance d'être en panne
-    if (Math.random() < 0.10) {
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const [{ energies }, { plein }] = await Promise.all([lire('catalogue', 'energies'), lire('automate', 'plein')]);
+        energies.filter((e) => e.type === 'electricite').forEach((e) => { tarifs[e.nom.includes('rapide') ? 'rapide' : 'lente'] = e; });
+        if (plein?.type === 'electricite') charger(plein, Number(sessionStorage.getItem(CLE_CHARGE)) || 10);
+        else showScreen('ecran-accueil');
+    } catch {
         showScreen('ecran-panne');
-    } else {
-        showScreen('ecran-accueil');
     }
 });
 
-// --- BUTTONS LOGIC ---
-document.getElementById('btn-nouvelle-charge').onclick = () => showScreen('ecran-vitesse');
-
-document.getElementById('btn-rapide').onclick = () => {
-    etat.vitesse = 'rapide';
-    etat.prixKwh = PRIX_KWH_RAPIDE;
-    showScreen('ecran-choix');
-};
-document.getElementById('btn-lente').onclick = () => {
-    etat.vitesse = 'lent';
-    etat.prixKwh = PRIX_KWH_LENT;
-    showScreen('ecran-choix');
-};
-
-document.getElementById('btn-choix-montant').onclick = () => {
-    etat.typeChoix = 'montant';
-    showScreen('ecran-montant');
-};
-document.getElementById('btn-choix-charge').onclick = () => {
-    etat.typeChoix = 'pourcentage';
-    document.getElementById('slider-pourcentage').oninput = function() {
-        document.getElementById('display-pourcentage').value = this.value;
-    }
-    showScreen('ecran-pourcentage');
-};
-
-// Validation Montant
-document.getElementById('btn-valider-montant').onclick = () => {
-    const montantDemande = parseFloat(document.getElementById('input-montant').value);
-    if(montantDemande <= 0) return;
-    etat.cibleKwh = montantDemande / etat.prixKwh;
-    verifierCapaciteMax();
-    demarrerCharge();
-};
-
-// Validation Pourcentage
-document.getElementById('btn-valider-pourcentage').onclick = () => {
-    const pctDemande = parseFloat(document.getElementById('slider-pourcentage').value);
-    etat.cibleKwh = CAPACITE_BATTERIE_KWH * (pctDemande / 100);
-    verifierCapaciteMax();
-    demarrerCharge();
-};
-
-function verifierCapaciteMax() {
-    const maxKwhPossible = CAPACITE_BATTERIE_KWH * ((100 - etat.batterieInitialePct) / 100);
-    if(etat.cibleKwh > maxKwhPossible) etat.cibleKwh = maxKwhPossible;
-}
-
-window.showScreen = function(id) {
-    document.querySelectorAll('.step-screen').forEach(el => el.style.display = 'none');
-    document.getElementById(id).style.display = 'flex';
-};
-
-document.addEventListener('DOMContentLoaded', () => { showScreen('ecran-accueil'); });
-
-document.getElementById('btn-nouvelle-charge').onclick = () => showScreen('ecran-vitesse');
-document.getElementById('btn-rapide').onclick = () => { etat.vitesse = 'rapide'; etat.prixKwh = PRIX_KWH_RAPIDE; showScreen('ecran-choix'); };
-document.getElementById('btn-lente').onclick = () => { etat.vitesse = 'lent'; etat.prixKwh = PRIX_KWH_LENT; showScreen('ecran-choix'); };
-document.getElementById('btn-choix-montant').onclick = () => showScreen('ecran-montant');
-
-document.getElementById('btn-valider-montant').onclick = () => {
-    etat.cibleKwh = parseFloat(document.getElementById('input-montant').value) / etat.prixKwh;
-    demarrerCharge();
-};
-
-function demarrerCharge() {
-    showScreen('ecran-en-charge');
-    etat.intervalCharge = setInterval(() => {
-        etat.kwhLivres += (etat.vitesse === 'rapide' ? 0.5 : 0.1);
-        etat.tempsEcouleSec += 60;
-        if (etat.kwhLivres >= etat.cibleKwh) terminerCharge();
-        else {
-            document.getElementById('info-prix').innerText = (etat.kwhLivres * etat.prixKwh).toFixed(2) + " €";
-            document.getElementById('info-qte-rest').innerText = (etat.cibleKwh - etat.kwhLivres).toFixed(2) + " kWh";
-        }
-    }, 200);
-}
-
-function terminerCharge() {
-    clearInterval(etat.intervalCharge);
-    showScreen('ecran-fin');
-    const finalP = etat.kwhLivres * etat.prixKwh;
-    document.getElementById('fin-prix').innerText = finalP.toFixed(2) + " €";
-    document.getElementById('fin-temps').innerText = Math.floor(etat.tempsEcouleSec/60) + " min";
-
-    document.getElementById('btn-payer').onclick = () => {
-        showScreen('view-m5-elec');
-        etat.timerRecu = setTimeout(() => window.location.href = 'index.php', 60000);
+elt('btn-nouvelle-charge').onclick = () => showScreen('ecran-vitesse');
+['rapide', 'lente'].forEach((vitesse) => {
+    elt(`btn-${vitesse}`).onclick = () => {
+        choix = tarifs[vitesse];
+        elt('prix-kwh').innerText = `${euros(choix.prix)} le kWh`;
+        showScreen('ecran-choix');
     };
+});
+
+elt('btn-choix-montant').onclick = () => showScreen('ecran-montant');
+elt('btn-choix-charge').onclick = () => showScreen('ecran-pourcentage');
+elt('slider-pourcentage').oninput = ({ target }) => { elt('display-pourcentage').value = target.value; };
+
+elt('btn-valider-montant').onclick = () => payer(Number(elt('input-montant').value) / choix.prix);
+elt('btn-valider-pourcentage').onclick = () => payer((BATTERIE_KWH * elt('slider-pourcentage').value) / 100);
+
+function payer(kwh) {
+    if (!(kwh > 0)) return;
+    sessionStorage.setItem(CLE_CHARGE, Math.min(kwh, (BATTERIE_KWH * (100 - batterie)) / 100));
+    window.location.href = `paiement.php?type=electricite&id=${choix.id}`;
 }
+
+function charger({ prix, rapide, maximum }, demande) {
+    const cible = Math.min(demande, maximum);
+    const kwhParMinute = PUISSANCE[rapide ? 'rapide' : 'lente'] / 60;
+    let livres = 0, minutes = 0;
+
+    const afficher = () => {
+        elt('info-prix').innerText = euros(livres * prix);
+        elt('info-temps').innerText = `${Math.ceil((cible - livres) / kwhParMinute)} min`;
+        elt('info-qte-rest').innerText = `${(cible - livres).toFixed(2)} kWh`;
+    };
+    const arreter = async () => {
+        clearInterval(minuterie);
+        elt('btn-arreter-charge').disabled = true;
+        try {
+            recu = await faire('automate', 'terminer', { quantite: Math.max(0.01, Number(livres.toFixed(2))) });
+        } catch {
+            showScreen('ecran-panne');
+            return;
+        }
+        sessionStorage.removeItem(CLE_CHARGE);
+        elt('fin-prix').innerText = euros(recu.montant);
+        elt('fin-temps').innerText = `${Math.ceil(minutes)} min`;
+        showScreen('ecran-fin');
+    };
+    const minuterie = setInterval(() => {
+        minutes += MINUTES_PAR_SECONDE / 5;
+        livres = Math.min(cible, livres + (kwhParMinute * MINUTES_PAR_SECONDE) / 5);
+        afficher();
+        if (livres === cible) arreter();
+    }, 200);
+
+    elt('btn-arreter-charge').onclick = arreter;
+    afficher();
+    showScreen('ecran-en-charge');
+}
+
+elt('btn-payer').onclick = () => {
+    showScreen('');
+    proposerRecu(elt('view-m5-elec'));
+};
 
 window.lancerImpressionElec = function() {
-    clearTimeout(etat.timerRecu);
-    if (Math.random() < 0.2) document.getElementById('modal-erreur-print-elec').style.display = 'flex';
-    else {
-        alert("Impression reçu : " + (etat.kwhLivres * etat.prixKwh).toFixed(2) + "€");
-        window.location.href = 'index.php';
-    }
-};
-
-// US8 - Redirection vers la question du reçu après le paiement
-document.getElementById('btn-payer').onclick = () => {
-    if(prixFinal <= 0) {
-        window.location.href = 'index.php';
-        return;
-    }
-    // Après le paiement simulé, on demande le reçu
-    showScreen('view-m5-elec');
-    
-    // Timer 1 min
-    etat.timerRecu = setTimeout(() => {
-        window.location.href = 'index.php';
-    }, 60000);
+    showScreen('');
+    imprimerRecu(recu, 'kWh', elt('modal-erreur-print-elec'));
 };

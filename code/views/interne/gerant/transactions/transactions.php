@@ -1,9 +1,16 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../../src/bootstrap.php';
+exiger_page('gerant');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Relevés de Transactions</title>
     <link rel="stylesheet" href="transactions_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -46,6 +53,7 @@
         </div>
     </div>
     
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="transactions_logic.js"></script>
 </body>
 </html>

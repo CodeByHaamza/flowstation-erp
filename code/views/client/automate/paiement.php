@@ -76,6 +76,7 @@
         </div>
     </div>
 
+    <script src="../../../js/commun.js"></script>
     <script src="paiement_logic.js"></script>
 </body>
 </html>

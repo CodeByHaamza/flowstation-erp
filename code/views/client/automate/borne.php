@@ -5,15 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Borne Électrique</title>
     <link rel="stylesheet" href="automate_style.css">
-    <style>
-        .btn-retour-top {
-            position: absolute; top: 20px; left: 20px;
-            background: #8cc6f4; border: 1px solid #5aa7e6;
-            font-size: 18px; padding: 8px 20px; border-radius: 20px; cursor: pointer;
-            z-index: 50; font-weight: bold; color: #1a365d;
-        }
-        .btn-retour-top:hover { background: #5aa7e6; color: white; }
-    </style>
 </head>
 <body class="borne-bg">
     <div class="screen kiosk-bezel borne-screen">
@@ -43,6 +34,7 @@
             <div id="ecran-choix" class="step-screen" style="display: none;">
                 <button class="btn-retour-top" onclick="showScreen('ecran-vitesse')">← Retour</button>
                 <h2>La charge ?</h2>
+                <p id="prix-kwh" style="font-size: 20px;"></p>
                 <div class="flex-row" style="margin-top: 40px;">
                     <button id="btn-choix-montant" class="btn-borne-blue">Par Montant (€)</button>
                     <button id="btn-choix-charge" class="btn-borne-blue">Par Charge (%)</button>
@@ -84,10 +76,10 @@
             <div id="ecran-fin" class="step-screen align-left" style="display: none;">
                 <h2 style="text-align: center;">Charge Terminée</h2>
                 <div class="info-ligne"><span>Temps total :</span> <span class="badge" id="fin-temps">0 min</span></div>
-                <div class="info-ligne"><span>A payer :</span> <span class="badge" id="fin-prix">0,00 €</span></div>
+                <div class="info-ligne"><span>Payé :</span> <span class="badge" id="fin-prix">0,00 €</span></div>
                 
                 <div class="center-btn" style="margin-top: 30px;">
-                    <button id="btn-payer" class="btn-valider-vert">Payer</button>
+                    <button id="btn-payer" class="btn-valider-vert">Continuer</button>
                 </div>
             </div>
 
@@ -114,6 +106,8 @@
         </div>
     </div>
 
+    <script src="../../../js/commun.js"></script>
+    <script src="recu.js"></script>
     <script src="borne_logic.js"></script>
 </body>
 </html>

@@ -1,9 +1,16 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../../src/bootstrap.php';
+exiger_page('gerant');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Gestion des Incidents</title>
     <link rel="stylesheet" href="incidents_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -84,8 +91,8 @@
             </form>
 
             <div id="inline-confirm-archive" class="hidden" style="margin-top: 20px; padding: 15px; background: #fff3e0; border: 2px solid #e67e22; border-radius: 8px; text-align: center;">
-                <h4 style="color: #d35400; margin-top: 0;"><i class="fas fa-database"></i> Archiver définitivement ?</h4>
-                <p style="font-size: 0.9em; color: #555;">Cet incident sera enregistré dans la base de données et ne pourra plus être modifié.</p>
+                <h4 style="color: #d35400; margin-top: 0;"><i class="fas fa-archive"></i> Archiver définitivement ?</h4>
+                <p style="font-size: 0.9em; color: #555;">Cette fiche ne pourra plus être modifiée.</p>
                 <div style="display: flex; justify-content: center; gap: 10px; margin-top: 15px;">
                     <button type="button" id="btn-cancel-archive" class="btn btn-secondary">Annuler</button>
                     <button type="button" id="btn-confirm-archive" class="btn btn-success"><i class="fas fa-check"></i> Oui, archiver</button>
@@ -100,6 +107,7 @@
     <p id="popup-message" style="margin:0; font-weight:bold;"></p>
 </div>
 
+<script src="<?= racine() ?>js/commun.js"></script>
 <script src="incidents_logic.js"></script>
 </body>
 </html>

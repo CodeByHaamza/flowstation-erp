@@ -1,28 +1,17 @@
-<?php session_start(); ?>
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../../../../../src/bootstrap.php';
+exiger_page('employe');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Module Scan</title>
     <link rel="stylesheet" href="scan_style.css">
+    <link rel="stylesheet" href="<?= racine() ?>commun.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        /* BOUTONS VERTICAUX */
-        .payment-zone { 
-            display: flex; flex-direction: column; gap: 10px; 
-            width: 100%; margin-top: auto; padding-top: 15px; border-top: 2px dashed #bdc3c7;
-        }
-        .btn-pay { 
-            width: 100%; padding: 12px; border: none; border-radius: 8px; 
-            font-weight: bold; color: white; cursor: pointer; font-size: 1.1em; 
-            transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px;
-        }
-        .btn-pay:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(100%); }
-        .btn-pay.cb { background: #3498db; }
-        .btn-pay.cce { background: #f39c12; }
-        .btn-pay.cash { background: #27ae60; }
-        .btn-pay.mixte { background: #8e44ad; }
-    </style>
 </head>
 <body style="background: transparent; height: 100vh; margin: 0; padding: 10px; box-sizing: border-box;">
 
@@ -54,10 +43,10 @@
                 <div class="spacer"></div>
                 
                 <div class="payment-zone">
-                    <button id="btn-pay-cb" class="btn-pay cb" disabled onclick="initiatePayment('CB')"><i class="fas fa-credit-card"></i> Paiement CB</button>
-                    <button id="btn-pay-cce" class="btn-pay cce" disabled onclick="initiatePayment('CCE')"><i class="fas fa-gas-pump"></i> Paiement CCE</button>
-                    <button id="btn-pay-cash" class="btn-pay cash" disabled onclick="initiatePayment('CASH')"><i class="fas fa-coins"></i> Paiement Espèces</button>
-                    <button id="btn-pay-mixte" class="btn-pay mixte" disabled onclick="openSplitModal()"><i class="fas fa-sliders-h"></i> Paiement Mixte</button>
+                    <button id="btn-pay-cb" class="btn-pay cb" disabled onclick="initiatePayment('CB')"><i class="fas fa-credit-card"></i> CB</button>
+                    <button id="btn-pay-cce" class="btn-pay cce" disabled onclick="initiatePayment('CCE')"><i class="fas fa-gas-pump"></i> CCE</button>
+                    <button id="btn-pay-cash" class="btn-pay cash" disabled onclick="initiatePayment('CASH')"><i class="fas fa-coins"></i> Espèces</button>
+                    <button id="btn-pay-mixte" class="btn-pay mixte" disabled onclick="openSplitModal()"><i class="fas fa-sliders-h"></i> Mixte</button>
                 </div>
             </div>
         </div>
@@ -103,7 +92,7 @@
         <div class="modal-content input-style" style="width: 400px; max-width: 90%;">
             <div style="background: #27ae60; color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; font-size: 1.2em; border-radius: 8px 8px 0 0;">
                 <i class="fas fa-coins"></i> Paiement Espèces 
-                <button class="close-x" style="background:none; border:none; color:white; cursor:pointer; font-size: 1.2em;" onclick="closeModal('modal-cash')">×</button>
+                <button class="close-x" style="background:none; border:none; color:white; cursor:pointer; font-size: 1.2em;" onclick="fermerEspeces()">×</button>
             </div>
             <div class="modal-body" style="padding: 20px; background: #fff; border-radius: 0 0 8px 8px; text-align: left;">
                 <div style="font-size: 1.3em; margin-bottom: 15px; text-align: center;">
@@ -236,6 +225,7 @@
         </div>
     </div>
 
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="scan_logic.js"></script>
 </body>
 </html>

@@ -1,267 +1,127 @@
-/**
- * code/views/interne/employe/gestion_cce/gestion_cce_logic.js
- * Module de gestion des Cartes Client Embarquées (CCE)
- *
- * Ce module permet à l'employé de gérer le cycle de vie complet des cartes CCE :
- *
- * Onglet CRÉATION :
- * 1. Saisie des informations client (nom, prénom, email, téléphone)
- * 2. Encaissement de 10€ sur le TPE (frais de carte)
- * 3. Scan de la nouvelle carte vierge → appel create_cce
- *
- * Onglet RÉÉDITION (carte perdue/endommagée) :
- * 1. Recherche du client par identité → appel search_cce
- * 2. Encaissement de 10€ sur le TPE (frais de remplacement)
- * 3. Scan de la carte de remplacement → appel reissue_cce
- * (le crédit est transféré de l'ancienne à la nouvelle carte)
- *
- * Onglet CONSULTATION :
- * - Affichage du solde, dernier rechargement et historique des transactions
- * par saisie de l'ID de carte → appel get_cce_info
- *
- * Communications postMessage :
- * Envoie  → START_PAYMENT (initiator: 'cce') : demande 10€ au TPE pour création/réédition
- * Reçoit  ← CCE_PAYMENT_SUCCESS : paiement validé → passe à l'étape scan de carte
- * Reçoit  ← CCE_PAYMENT_FAILED  : paiement échoué → affiche erreur
- */
+/* Les cartes clients : en créer une, remplacer une carte perdue contre 10 €, consulter un solde. */
 
-// ─── ÉTAT DU MODULE ───────────────────────────────────────────────────────────
-let infosClientTemp = {}; 
-let currentMode = "creation"; 
-let pendingAction = null; 
+const PRIX_REEDITION = 10;
 
-// --- NAVIGATION ONGLET ---
-window.switchTab = function(tabName) {
-    currentMode = tabName;
+let client = null;         // Les coordonnées saisies
+let ancienneCarte = null;  // La carte à remplacer, pendant que le client paie
 
-    ['form-creation', 'form-reedition', 'form-consultation'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-        document.getElementById(id).classList.remove('active');
-    });
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-
-    const tabIndex = { creation: 0, reedition: 1, consultation: 2 };
-    document.getElementById('form-' + tabName).classList.remove('hidden');
-    document.getElementById('form-' + tabName).classList.add('active');
-    document.querySelectorAll('.tab-btn')[tabIndex[tabName]].classList.add('active');
-};
-
-// --- VALIDATION DES CHAMPS ---
-window.verifierChamps = function(prefixe) {
-    const nom = document.getElementById(prefixe + '-nom').value.trim();
-    const prenom = document.getElementById(prefixe + '-prenom').value.trim();
-    const email = document.getElementById(prefixe + '-email').value.trim();
-    const tel = document.getElementById(prefixe + '-tel').value.trim();
-
-    if (!nom || !prenom || !email || !tel) {
-        afficherModal("Veuillez remplir<br>tous les champs.");
-        return null;
-    }
-
-    const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const regexTel = /^[0-9]{10}$/;
-
-    if (!regexEmail.test(email)) { afficherModal(`Le champ "E-mail"<br>est invalide`); return null; }
-    if (!regexTel.test(tel)) { afficherModal(`Le champ "Numéro"<br>est invalide`); return null; }
-
-    return { nom, prenom, email, tel };
-};
-
-// --- LOGIQUE CRÉATION (MODIFIÉE : SANS PAIEMENT) ---
-window.validerCreation = function() {
-    const infos = verifierChamps('c');
-    if (infos) {
-        infosClientTemp = infos;
-        // Plus d'attente TPE : on passe directement à la demande de scan de la carte
-        afficherModal("Informations validées !<br>Veuillez scanner la NOUVELLE carte vierge.", "Scanner", simulerScanCreation);
-    }
-};
-
-window.simulerScanCreation = function() {
-    closeModal();
-    let newId = prompt("Simulation Scan : Entrez l'ID de la NOUVELLE carte vierge (ex: 2) :");
-    if (!newId) return;
-
-    // Utilisation de FormData pour garantir que le PHP lise correctement $_POST
-    let formData = new FormData();
-    formData.append('action', 'create_cce');
-    formData.append('cce_id', newId);
-    formData.append('nom', infosClientTemp.nom);
-    formData.append('prenom', infosClientTemp.prenom);
-    formData.append('email', infosClientTemp.email);
-    formData.append('tel', infosClientTemp.tel);
-
-    fetch('../../../../api/cce.php', {
-        method: 'POST',
-        // Avec FormData, on ne met PAS de Content-Type, le navigateur s'en charge
-        body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === 'success') {
-            afficherModal("La carte a été<br>créée avec succès ✅");
-            viderFormulaires();
-        } else {
-            afficherModal("Erreur Base de Données :<br>" + (data.message || "L'ID est peut-être déjà utilisé."));
+ecouter({
+    paiement_ok({ demandeur }) {
+        if (demandeur === 'cartes' && ancienneCarte) {
+            afficherModal('Paiement accepté ✅<br>Scannez la carte de remplacement.', 'Scanner', scannerRemplacement);
         }
-    })
-    .catch(err => afficherModal("Erreur de communication API."));
-};
-
-// --- LOGIQUE RÉÉDITION (INCHANGÉE : AVEC PAIEMENT 10€) ---
-window.validerRecherche = function() {
-    const infos = verifierChamps('r');
-    if (infos) {
-        infosClientTemp = infos;
-        
-        let formData = new FormData();
-        formData.append('action', 'search_cce');
-        formData.append('nom', infos.nom);
-        formData.append('prenom', infos.prenom);
-        formData.append('email', infos.email);
-        formData.append('tel', infos.tel);
-
-        fetch('../../../../api/cce.php', {
-            method: 'POST',
-            body: formData
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'success') {
-                infosClientTemp.old_id = data.cce_id;
-                pendingAction = 'reedition'; 
-                
-                afficherModal("Client trouvé.<br>Veuillez faire régler 10€<br>sur le TPE au client.", "En attente...");
-                document.getElementById('modal-btn-action').disabled = true;
-                
-                window.parent.postMessage({ action: 'START_PAYMENT', mode: 'CB', amount: 10.00, initiator: 'cce' }, '*');
-            } else {
-                afficherModal("Aucun client ne<br>correspond<br>aux champs remplis.");
-            }
-        })
-        .catch(err => afficherModal("Erreur de communication API."));
-    }
-};
-
-window.simulerScanReedition = function() {
-    closeModal();
-    let newId = prompt("Simulation Scan : Entrez l'ID de la NOUVELLE carte de remplacement :");
-    if (!newId) return;
-
-    let formData = new FormData();
-    formData.append('action', 'reissue_cce');
-    formData.append('old_id', infosClientTemp.old_id);
-    formData.append('new_id', newId);
-
-    fetch('../../../../api/cce.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === 'success') {
-            afficherModal("La carte a été<br>rééditée avec succès ✅.");
-            viderFormulaires();
-        } else {
-            afficherModal("Erreur Base de Données :<br>" + (data.message || "Erreur inconnue."));
+    },
+    paiement_refuse({ demandeur, message }) {
+        if (demandeur === 'cartes' && ancienneCarte) {
+            ancienneCarte = null;
+            afficherModal(`Le paiement n'est pas passé.<br>${echapper(message)}`);
         }
-    })
-    .catch(err => afficherModal("Erreur de communication API."));
-};
-
-// --- ECOUTEUR DES PAIEMENTS TPE (MODIFIÉ) ---
-window.addEventListener('message', (event) => {
-    if (event.data.action === 'CCE_PAYMENT_SUCCESS' && pendingAction === 'reedition') {
-        
-        // On enregistre uniquement la réédition dans l'historique
-        fetch('../../../../api/create_transaction.php', {
-            method: 'POST',
-            body: JSON.stringify({ 
-                mode: 'CB', 
-                total: 10.00, 
-                num_caisse: 1, 
-                panier: [{ name: 'Réédition Carte CCE', qty: 1, price: 10.00 }] 
-            })
-        }).then(() => {
-            const transIframe = window.parent.document.getElementById('iframe-transactions');
-            if(transIframe) transIframe.contentWindow.postMessage({ action: 'RELOAD_TRANSACTIONS' }, '*');
-        });
-
-        afficherModal("Paiement validé ! ✅<br>Veuillez scanner la carte de REMPLACEMENT.", "Scanner", simulerScanReedition);
-        pendingAction = null; 
-    } 
-    else if (event.data.action === 'CCE_PAYMENT_FAILED' && pendingAction) {
-        afficherModal("Le paiement a échoué<br>ou a été annulé.");
-        pendingAction = null;
-    }
+    },
 });
 
-// --- GESTION DES MODALS ---
-window.afficherModal = function(messageHTML, txtBouton = "OK", actionBtn = closeModal) {
-    document.getElementById('modal-content').innerHTML = messageHTML;
-    let btn = document.getElementById('modal-btn-action');
-    btn.innerText = txtBouton;
-    btn.disabled = false;
-    btn.onclick = actionBtn;
-    document.getElementById('modal-overlay').classList.remove('hidden');
+window.switchTab = function(onglet) {
+    ['creation', 'reedition', 'consultation'].forEach((nom, i) => {
+        elt(`form-${nom}`).classList.toggle('hidden', nom !== onglet);
+        elt(`form-${nom}`).classList.toggle('active', nom === onglet);
+        document.querySelectorAll('.tab-btn')[i].classList.toggle('active', nom === onglet);
+    });
 };
 
-window.closeModal = function() { document.getElementById('modal-overlay').classList.add('hidden'); };
-window.viderFormulaires = function() { document.querySelectorAll('input').forEach(input => input.value = ''); };
+/** Lit un formulaire. « c » est la création, « r » la réédition. */
+function lireClient(prefixe) {
+    const valeurs = Object.fromEntries(['nom', 'prenom', 'email', 'tel'].map((champ) => [champ, elt(`${prefixe}-${champ}`).value.trim()]));
+    const erreur = Object.values(valeurs).includes('') ? 'Remplissez tous les champs.'
+        : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeurs.email) ? 'L\'adresse e-mail est invalide.'
+        : !/^\d{10}$/.test(valeurs.tel) ? 'Le numéro doit avoir dix chiffres.' : null;
+    if (erreur) afficherModal(erreur);
+    return erreur ? null : valeurs;
+}
 
-// --- CONSULTATION CCE ---
-window.validerConsultation = function() {
-    const cceId = document.getElementById('cons-id').value.trim();
-    const resultDiv = document.getElementById('cons-result');
-    const errorDiv = document.getElementById('cons-error');
-    resultDiv.style.display = 'none';
-    errorDiv.style.display = 'none';
+/* ------------------------------------------------------------------ création */
 
-    if (!cceId) { errorDiv.innerText = 'Veuillez saisir un ID de carte.'; errorDiv.style.display = 'block'; return; }
-
-    fetch(`../../../../api/cce.php?action=get_cce_info&cce_id=${encodeURIComponent(cceId)}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.status !== 'success') {
-                errorDiv.innerText = data.message || 'Carte introuvable.';
-                errorDiv.style.display = 'block';
-                return;
-            }
-
-            document.getElementById('cons-nom').innerText = `${data.prenom} ${data.nom} — Carte #${cceId}`;
-            document.getElementById('cons-solde').innerText = parseFloat(data.solde).toFixed(2) + ' €';
-
-            if (data.dernier_apport) {
-                document.getElementById('cons-last-apport').innerText = `${parseFloat(data.dernier_apport.montant).toFixed(2)} € le ${data.dernier_apport.date}`;
-            } else {
-                document.getElementById('cons-last-apport').innerText = 'Aucun rechargement';
-            }
-
-            const txDiv = document.getElementById('cons-transactions');
-            if (data.transactions.length === 0) {
-                txDiv.innerHTML = '<div style="padding:10px; color:#7f8c8d; text-align:center;">Aucune transaction</div>';
-            } else {
-                let headerHTML = `
-                    <div class="tx-row tx-header">
-                        <span>Date</span>
-                        <span>Heure</span>
-                        <span style="text-align: center;">Mode</span>
-                        <span style="text-align: right;">Total</span>
-                    </div>`;
-
-                let rowsHTML = data.transactions.map(tx =>
-                    `<div class="tx-row">
-                        <span class="tx-date">${tx.date}</span>
-                        <span class="tx-heure">${tx.heure}</span>
-                        <span class="tx-type">${tx.type_paiement}</span>
-                        <span class="tx-montant">${parseFloat(tx.prix).toFixed(2)} €</span>
-                    </div>`
-                ).join('');
-
-                txDiv.innerHTML = headerHTML + rowsHTML;
-            }
-
-            resultDiv.style.display = 'block';
-        })
-        .catch(() => { errorDiv.innerText = 'Erreur de communication API.'; errorDiv.style.display = 'block'; });
+window.validerCreation = function() {
+    client = lireClient('c');
+    if (client) afficherModal('Informations validées.<br>Scannez la nouvelle carte.', 'Scanner', scannerCreation);
 };
+
+function scannerCreation() {
+    scanner('Numéro de la nouvelle carte :', (carte) => faire('cartes', 'creer', { carte, ...client }), 'La carte est créée ✅<br>Son code se choisit au terminal.', scannerCreation);
+}
+
+/** Demande un numéro de carte et l'enregistre. Après un refus, la carte peut être scannée de nouveau. */
+async function scanner(question, enregistrer, succes, recommencer) {
+    const numero = prompt(question)?.trim();
+    if (!numero) return;
+    try {
+        await enregistrer(numero);
+        ancienneCarte = null;
+        document.querySelectorAll('input').forEach((champ) => { champ.value = ''; });
+        afficherModal(succes);
+    } catch (erreur) {
+        afficherModal(echapper(erreur.message), 'Scanner', recommencer);
+    }
+}
+
+/* ------------------------------------------------------------------ réédition */
+
+window.validerRecherche = async function() {
+    client = lireClient('r');
+    if (!client) return;
+    try {
+        ancienneCarte = (await faire('cartes', 'chercher', client)).carte;
+    } catch (erreur) {
+        afficherModal(echapper(erreur.message));
+        return;
+    }
+    afficherModal(`Client trouvé.<br>Faites régler ${PRIX_REEDITION} € sur le terminal.`, 'En attente...', null);
+    diffuser('payer', { moyen: 'cb', montant: PRIX_REEDITION, demandeur: 'cartes' });
+};
+
+function scannerRemplacement() {
+    scanner('Numéro de la carte de remplacement :', async (nouvelle) => {
+        await faire('cartes', 'remplacer', { ancienne: ancienneCarte, nouvelle });
+        diffuser('ventes_modifiees');
+    }, 'La carte est remplacée ✅<br>Son solde est conservé.', scannerRemplacement);
+}
+
+/* ------------------------------------------------------------------ consultation */
+
+window.validerConsultation = async function() {
+    const carte = elt('cons-id').value.trim();
+    elt('cons-result').style.display = 'none';
+    elt('cons-error').style.display = 'none';
+    try {
+        const { nom, solde, dernier_apport: apport, ventes } = await lire('cartes', 'consulter', { carte });
+        elt('cons-nom').innerText = `${nom} — Carte n° ${carte}`;
+        elt('cons-solde').innerText = euros(solde);
+        elt('cons-last-apport').innerText = apport ? `${euros(apport.montant)} le ${enDate(apport.date)}` : 'Aucun rechargement';
+        elt('cons-transactions').innerHTML = ventes.length
+            ? `<div class="tx-row tx-header"><span>Date</span><span>Heure</span><span style="text-align:center;">Mode</span><span style="text-align:right;">Total</span></div>`
+                + ventes.map((vente) => `
+                    <div class="tx-row">
+                        <span class="tx-date">${enDate(vente.date)}</span>
+                        <span class="tx-heure">${vente.heure.slice(0, 5)}</span>
+                        <span class="tx-type">${vente.type_paiement}</span>
+                        <span class="tx-montant">${euros(vente.prix)}</span>
+                    </div>`).join('')
+            : '<div style="padding:10px; color:#7f8c8d; text-align:center;">Aucune transaction</div>';
+        elt('cons-result').style.display = 'block';
+    } catch (erreur) {
+        elt('cons-error').innerText = erreur.message;
+        elt('cons-error').style.display = 'block';
+    }
+};
+
+/* ------------------------------------------------------------------ fenêtre */
+
+/** Sans action, le bouton attend : le client est en train de payer. */
+function afficherModal(html, bouton = 'OK', action = closeModal) {
+    elt('modal-content').innerHTML = html;
+    const btn = elt('modal-btn-action');
+    btn.innerText = bouton;
+    btn.disabled = action === null;
+    btn.onclick = action && (() => { closeModal(); action(); });
+    ouvrir('modal-overlay');
+}
+
+window.closeModal = () => fermer('modal-overlay');

@@ -1,295 +1,210 @@
-// code/views/employe/pompes_logic.js
+/*
+ * Les quatorze bornes de la station et le niveau des cuves.
+ *
+ * Aux bornes 3 et 4, le client se sert puis passe en caisse : le carburant sort de la cuve tout de suite, et la borne
+ * garde son plein jusqu'au paiement. Les autres encaissent elles-mêmes.
+ */
 
-// DÉCLARATION DES 14 BORNES
-const defaultPompes = [
-    { id: 1, label: 'Borne n°1', type: 'fuel', subtype: 'Carburant (Borne)', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 2, label: 'Borne n°2', type: 'fuel', subtype: 'Carburant (Borne)', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 3, label: 'Borne n°3', type: 'fuel', subtype: 'Carburant (Caisse)', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 4, label: 'Borne n°4', type: 'fuel', subtype: 'Carburant (Caisse)', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 5, label: 'Borne n°5', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 6, label: 'Borne n°6', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 7, label: 'Borne n°7', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 8, label: 'Borne n°8', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 9, label: 'Borne n°9', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 10, label: 'Borne n°10', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 11, label: 'Borne n°11', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 12, label: 'Borne n°12', type: 'electric', subtype: 'Chargeur Rapide', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 13, label: 'Borne n°13', type: 'electric', subtype: 'Chargeur Lent', active: true, attentePaiement: false, envoyeEnCaisse: false },
-    { id: 14, label: 'Borne n°14', type: 'electric', subtype: 'Chargeur Lent', active: true, attentePaiement: false, envoyeEnCaisse: false }
-];
+const CLE_BORNES = 'etat_bornes';
+const DUREE_PLEIN = 10; // En secondes, pour la démonstration
 
-// Changement de version pour forcer le navigateur à recréer les bornes
-const VERSION_CACHE = "v8"; 
-if (localStorage.getItem('version_pompes') !== VERSION_CACHE) {
-    localStorage.removeItem('etat_pompes'); localStorage.setItem('version_pompes', VERSION_CACHE);
-}
+const bornes = Array.from({ length: 14 }, (_, i) => {
+    const id = i + 1;
+    return {
+        id,
+        nom: `Borne n°${id}`,
+        type: id <= 4 ? 'carburant' : 'electricite',
+        genre: id <= 2 ? 'Carburant (Borne)' : id <= 4 ? 'Carburant (Caisse)' : id <= 12 ? 'Chargeur Rapide' : 'Chargeur Lent',
+        en_caisse: id === 3 || id === 4,
+        active: true,
+        plein: null,    // Ce qui attend d'être payé : { id, nom, quantite, montant, envoye }
+        service: null,  // Le client en train de se servir : { energie, cible, avancement, minuterie }
+    };
+});
 
-let pompes = JSON.parse(localStorage.getItem('etat_pompes')) || defaultPompes;
-pompes.forEach(p => { p.utilisee = false; p.simData = null; p.simTimer = null; p.envoyeEnCaisse = p.envoyeEnCaisse || false; });
-let selectedId = 1;
-let dbCarburants = []; 
+let choisie = bornes[0];
+let enPanne = null;
+let energies = [];
+
+ecouter({
+    pompe_payee: ({ pompe }) => changer(pompe, (borne) => { borne.plein = null; }),
+    pompe_rendue: ({ pompe }) => changer(pompe, (borne) => { if (borne.plein) borne.plein.envoye = false; }),
+    ventes_modifiees: chargerCuves,
+    catalogue_modifie: chargerEnergies,
+});
 
 document.addEventListener('DOMContentLoaded', () => {
-    fetchGaugesData(); renderPumpList(); updateDetailView();
-    fetch('../../../../api/get_carburants.php').then(res => res.json()).then(data => {
-        if (data.status === 'success') { dbCarburants = data.data.filter(c => c.type === 'fuel'); }
-    });
+    try {
+        Object.entries(JSON.parse(localStorage.getItem(CLE_BORNES)) ?? {}).forEach(([id, etat]) => Object.assign(bornes[id - 1], etat));
+    } catch {
+        localStorage.removeItem(CLE_BORNES);
+    }
+    chargerCuves();
+    chargerEnergies();
+    afficher();
 });
 
-window.addEventListener('message', (event) => {
-    if (event.data && event.data.action === 'FREE_PUMP') {
-        const p = pompes.find(x => x.id === event.data.pump_id);
-        if (p) {
-            p.utilisee = false; p.attentePaiement = false; p.simData = null; p.envoyeEnCaisse = false;
-            saveState(); fetchGaugesData();
-        }
-    }
-});
-
-function fetchGaugesData() {
-    fetch('../../../../api/get_pompes.php').then(res => res.json()).then(data => { if (data.status === 'success') renderGauges(data.data); });
+function changer(id, modification) {
+    modification(bornes[id - 1]);
+    localStorage.setItem(CLE_BORNES, JSON.stringify(Object.fromEntries(bornes.map(({ id: n, active, plein }) => [n, { active, plein }]))));
+    afficher();
 }
 
-function renderGauges(stocks) {
-    const container = document.getElementById('gauges-container'); container.innerHTML = "";
-    stocks.forEach(s => {
-        let max = parseFloat(s.stock_max), cur = parseFloat(s.stock), pct = (max > 0) ? Math.round((cur / max) * 100) : 0;
-        let color = pct < 20 ? '#e74c3c' : (pct < 50 ? '#f39c12' : '#2ecc71');
-        container.innerHTML += `<div class="gauge-item"><div class="gauge-title">${s.nom}</div><div class="gauge-bar-bg"><div class="gauge-fill" style="width: ${pct}%; background-color: ${color};"></div><div class="gauge-text">${pct}%</div></div></div>`;
+function chargerEnergies() {
+    lire('catalogue', 'energies').then((reponse) => { energies = reponse.energies; });
+}
+
+function chargerCuves() {
+    lire('catalogue', 'cuves').then(({ cuves }) => {
+        elt('gauges-container').innerHTML = cuves.map(({ nom, stock, stock_max: maximum }) => {
+            const niveau = Math.round((stock / maximum) * 100);
+            const couleur = niveau < 20 ? '#e74c3c' : niveau < 50 ? '#f39c12' : '#2ecc71';
+            return `<div class="gauge-item"><div class="gauge-title">${echapper(nom)}</div><div class="gauge-bar-bg"><div class="gauge-fill" style="width:${niveau}%; background-color:${couleur};"></div><div class="gauge-text">${niveau}%</div></div></div>`;
+        }).join('');
     });
 }
 
-function saveState() {
-    const toSave = pompes.map(p => ({ id: p.id, label: p.label, type: p.type, subtype: p.subtype, active: p.active, attentePaiement: p.attentePaiement, envoyeEnCaisse: p.envoyeEnCaisse }));
-    localStorage.setItem('etat_pompes', JSON.stringify(toSave));
-    renderPumpList(); updateDetailView();
+/* ------------------------------------------------------------------ affichage */
+
+function etat({ plein, service }) {
+    const etiquette = (couleur, icone, texte) => `<span style="color:${couleur}; font-weight:bold;"><i class="fas ${icone}"></i> ${texte}</span>`;
+    if (plein) return plein.envoye ? etiquette('#e67e22', 'fa-cash-register', 'En caisse') : etiquette('#f39c12', 'fa-hourglass-half', 'À encaisser');
+    if (service) return service.avancement < 1 ? etiquette('#f39c12', 'fa-spinner fa-spin', 'En cours') : etiquette('#27ae60', 'fa-check', 'Terminé');
+    return 'Libre';
 }
 
-function renderPumpList() {
-    const container = document.getElementById('pump-list-container'); container.innerHTML = "";
-    pompes.forEach(p => {
-        const div = document.createElement('div');
-        div.className = `pump-card ${p.id === selectedId ? 'selected' : ''}`;
-        div.onclick = () => { selectedId = p.id; renderPumpList(); updateDetailView(); };
-
-        const statusIcon = p.active ? '<i class="fas fa-power-off status-on"></i>' : '<i class="fas fa-times status-off"></i>';
-        
-        let tagHtml = 'Libre';
-        if (p.attentePaiement && p.envoyeEnCaisse) tagHtml = '<span style="color:#e67e22; font-weight:bold;"><i class="fas fa-cash-register"></i> En Caisse</span>';
-        else if (p.attentePaiement) tagHtml = '<span style="color:#f39c12; font-weight:bold;"><i class="fas fa-hourglass-half"></i> En attente</span>';
-        else if (p.utilisee && p.simData && p.simData.progress >= 1) tagHtml = '<span style="color:#27ae60; font-weight:bold;"><i class="fas fa-check"></i> Terminé</span>';
-        else if (p.utilisee) tagHtml = '<span style="background:rgba(255,255,255,0.8); padding:2px 5px; border-radius:5px; color:#f39c12; font-weight:bold;"><i class="fas fa-spinner fa-spin"></i> En cours</span>';
-
-        div.innerHTML = `<div class="corner-status">${statusIcon}</div><div class="pump-title">${p.label}</div><div class="pump-subtitle">${p.subtype}</div><div style="font-size: 0.85em; margin-top: 5px;">${tagHtml}</div>`;
-        container.appendChild(div);
-    });
+function afficher() {
+    elt('pump-list-container').replaceChildren(...bornes.map((borne) => {
+        const carte = document.createElement('div');
+        carte.className = `pump-card ${borne === choisie ? 'selected' : ''}`;
+        carte.innerHTML = `
+            <div class="corner-status"><i class="fas ${borne.active ? 'fa-power-off status-on' : 'fa-times status-off'}"></i></div>
+            <div class="pump-title">${borne.nom}</div>
+            <div class="pump-subtitle">${borne.genre}</div>
+            <div style="font-size: 0.85em; margin-top: 5px;">${etat(borne)}</div>`;
+        carte.onclick = () => { choisie = borne; afficher(); };
+        return carte;
+    }));
+    afficherDetail();
 }
 
-function updateDetailView() {
-    const p = pompes.find(x => x.id === selectedId); if (!p) return;
-    document.getElementById('detail-titre').innerText = `${p.label} (${p.subtype})`;
-    const btnToggle = document.getElementById('btn-toggle-etat');
-    
-    // --- CORRECTION ALIGNEMENT DES BOUTONS (FIX DEMANDÉ) ---
-    const actionsContainer = btnToggle.parentNode;
-    // Styles inline sur le parent pour forcer l'alignement vertical gauche (comme le rougesemble l'être)
-    actionsContainer.style.display = 'flex';
-    actionsContainer.style.flexDirection = 'column';
-    actionsContainer.style.alignItems = 'flex-start'; // Aligne à gauche (comme le rouge)
-    actionsContainer.style.gap = '10px'; // Gère l'espace entre les boutons
-    
-    // On s'assure que le bouton rouge a aussi une largeur auto
-    btnToggle.style.width = 'auto'; 
+function afficherDetail() {
+    const { nom, genre, type, active, plein, service } = choisie;
+    elt('detail-titre').innerText = `${nom} (${genre})`;
+    elt('btn-toggle-etat').innerText = active ? 'Désactiver la borne' : 'Activer la borne';
+    elt('btn-toggle-etat').className = `btn-action-unique ${active ? 'btn-desactiver' : 'btn-activer'}`;
+    elt('btn-envoyer-caisse').style.display = plein && !plein.envoye ? 'block' : 'none';
+    elt('box-elec').classList.toggle('disabled-box', type !== 'electricite');
+    elt('box-carb').classList.toggle('disabled-box', type !== 'carburant');
 
-    if (p.active) { btnToggle.innerText = "Désactiver la borne"; btnToggle.className = "btn-action-unique btn-desactiver"; } 
-    else { btnToggle.innerText = "Activer la borne"; btnToggle.className = "btn-action-unique btn-activer"; }
-
-    let btnEnvoyer = document.getElementById('btn-envoyer-caisse');
-    if (!btnEnvoyer) {
-        btnEnvoyer = document.createElement('button');
-        btnEnvoyer.id = 'btn-envoyer-caisse';
-        btnEnvoyer.className = 'btn-action-unique';
-        // btnEnvoyer.style.marginTop = '10px'; // Retiré car géré par le 'gap' du parent
-        btnEnvoyer.style.backgroundColor = '#3498db'; 
-        btnEnvoyer.style.width = 'auto'; // Force largeur automatique pour ne pas prendre 100% (FIX DEMANDÉ)
-        btnEnvoyer.innerHTML = '<i class="fas fa-share-square"></i> Envoyer en caisse';
-        // On l'insère juste après le bouton Toggle
-        btnToggle.parentNode.insertBefore(btnEnvoyer, btnToggle.nextSibling);
-    }
-    
-    if (p.attentePaiement && !p.envoyeEnCaisse) {
-        btnEnvoyer.style.display = 'block';
-        btnEnvoyer.onclick = () => envoyerEnCaisse(p.id);
+    const energie = service?.energie ?? energies.find((e) => e.type === 'carburant' && e.id === plein?.id);
+    const cible = service?.cible ?? plein?.quantite;
+    const servi = service ? cible * service.avancement : cible;
+    const ecrire = (valeurs) => Object.entries(valeurs).forEach(([id, valeur]) => { elt(id).innerText = energie ? valeur() : '--'; });
+    if (type === 'electricite') {
+        ecrire({
+            'e-prix': () => `${energie.prix.toFixed(2)} €/kWh`,
+            'e-temps': () => `${Math.ceil(DUREE_PLEIN * (1 - service.avancement))} sec`,
+            'e-qtedem': () => `${cible} kWh`,
+            'e-qterest': () => `${(cible - servi).toFixed(1)} kWh`,
+            'e-total': () => euros(servi * energie.prix),
+        });
     } else {
-        btnEnvoyer.style.display = 'none';
-    }
-
-    const boxElec = document.getElementById('box-elec'), boxCarb = document.getElementById('box-carb');
-    if (p.type === 'electric') {
-        boxElec.classList.remove('disabled-box'); boxCarb.classList.add('disabled-box');
-        if (p.utilisee && p.simData) {
-            document.getElementById('e-prix').innerText = p.simData.priceKwh.toFixed(2) + ' €/kWh';
-            document.getElementById('e-temps').innerText = Math.ceil(p.simData.timeTotal - p.simData.timeElapsed) + ' sec';
-            document.getElementById('e-qtedem').innerText = p.simData.targetKwh + ' kWh';
-            document.getElementById('e-qterest').innerText = (p.simData.targetKwh * (1 - p.simData.progress)).toFixed(1) + ' kWh';
-            document.getElementById('e-total').innerText = ((p.simData.targetKwh * p.simData.progress) * p.simData.priceKwh).toFixed(2) + ' €';
-        } else { ['e-prix', 'e-temps', 'e-qtedem', 'e-qterest', 'e-total'].forEach(id => document.getElementById(id).innerText = '--'); }
-    } else {
-        boxCarb.classList.remove('disabled-box'); boxElec.classList.add('disabled-box');
-        if ((p.utilisee || p.attentePaiement) && p.simData) {
-            document.getElementById('c-type').innerText = p.simData.fuelName;
-            document.getElementById('c-prix').innerText = p.simData.priceL.toFixed(2) + ' €/L';
-            const carb = dbCarburants.find(c => c.id == p.simData.carId);
-            document.getElementById('c-min-livrable').innerText = carb ? carb.min_livrable + ' L' : '--';
-            let servie = (p.simData.targetLiters * p.simData.progress).toFixed(1);
-            document.getElementById('c-qte').innerText = servie + ' L';
-            document.getElementById('c-total').innerText = (servie * p.simData.priceL).toFixed(2) + ' €';
-        } else { ['c-type', 'c-prix', 'c-min-livrable', 'c-qte', 'c-total'].forEach(id => document.getElementById(id).innerText = '--'); }
+        ecrire({
+            'c-type': () => energie.nom,
+            'c-prix': () => `${energie.prix.toFixed(2)} €/L`,
+            'c-min-livrable': () => `${energie.minimum} L`,
+            'c-qte': () => `${servi.toFixed(1)} L`,
+            'c-total': () => euros(plein?.montant ?? servi * energie.prix),
+        });
     }
 }
 
-window.envoyerEnCaisse = function(id) {
-    const p = pompes.find(x => x.id === id);
-    if (!p || !p.attentePaiement || p.envoyeEnCaisse) return;
+/* ------------------------------------------------------------------ actions */
 
-    let isFuel = p.type === 'fuel';
-    let qteLivre = isFuel ? p.simData.targetLiters : p.simData.targetKwh;
-    let totalPaye = isFuel ? (qteLivre * p.simData.priceL) : (qteLivre * p.simData.priceKwh);
-
-    p.envoyeEnCaisse = true;
-    saveState();
-    
-    const scanIframe = window.parent.document.getElementById('iframe-scan');
-    if(scanIframe) {
-        scanIframe.contentWindow.postMessage({
-            action: 'ADD_MANUAL_PUMP',
-            pump_id: p.id,
-            car_id: p.simData.carId,
-            fuelName: p.simData.fuelName,
-            liters: qteLivre,
-            total: totalPaye.toFixed(2)
-        }, '*');
-    }
-    
-    updateDetailView();
-    renderPumpList();
+window.envoyerEnCaisse = function() {
+    const { id: pompe, plein: { id, nom, quantite, montant } } = choisie;
+    changer(pompe, (borne) => { borne.plein.envoye = true; });
+    diffuser('plein_en_caisse', { plein: { pompe, id, nom, quantite, montant } });
 };
 
 window.toggleEtatPompe = function() {
-    const p = pompes.find(x => x.id === selectedId); 
-    if (!p) return;
-    
-    if (p.active) {
-        document.getElementById('modal-confirm-eteindre').classList.remove('hidden');
-    } else {
-        executerChangementEtatPompe(p);
-    }
+    if (choisie.active) ouvrir('modal-confirm-eteindre');
+    else changer(choisie.id, (borne) => { borne.active = true; });
 };
 
 window.confirmEteindreBorne = function() {
-    document.getElementById('modal-confirm-eteindre').classList.add('hidden');
-    const p = pompes.find(x => x.id === selectedId); 
-    if (p) executerChangementEtatPompe(p);
+    fermer('modal-confirm-eteindre');
+    eteindre(choisie);
 };
 
-window.cancelEteindreBorne = function() {
-    document.getElementById('modal-confirm-eteindre').classList.add('hidden');
-};
+window.cancelEteindreBorne = () => fermer('modal-confirm-eteindre');
 
-function executerChangementEtatPompe(p) {
-    p.active = !p.active;
-    if(!p.active) { 
-        p.utilisee = false; 
-        p.attentePaiement = false; 
-        p.envoyeEnCaisse = false;
-        if(p.simTimer) clearInterval(p.simTimer); 
-        p.simTimer = null; 
-        p.simData = null; 
-    }
-    saveState();
+/** Le client qui se servait s'en va. Un plein déjà servi reste à payer. */
+function eteindre(borne) {
+    clearInterval(borne.service?.minuterie);
+    changer(borne.id, () => Object.assign(borne, { active: false, service: null }));
 }
 
-let pompeEnPanneTemp = null;
 window.simulerPanne = function() {
-    const activePompes = pompes.filter(p => p.active);
-    if(activePompes.length === 0) { alert("Toutes les pompes sont déjà inactives."); return; }
-    const p = activePompes[Math.floor(Math.random() * activePompes.length)];
-    p.active = false; p.utilisee = false; p.attentePaiement = false; p.envoyeEnCaisse = false;
-    if(p.simTimer) { clearInterval(p.simTimer); p.simTimer = null; p.simData = null; }
-    pompeEnPanneTemp = p.id; saveState();
-    document.getElementById('nom-panne').innerText = p.label; document.getElementById('modal-panne').classList.remove('hidden');
+    const actives = bornes.filter((borne) => borne.active);
+    if (!actives.length) {
+        alert('Toutes les bornes sont déjà éteintes.');
+        return;
+    }
+    enPanne = actives[Math.floor(Math.random() * actives.length)];
+    eteindre(enPanne);
+    elt('nom-panne').innerText = enPanne.nom;
+    ouvrir('modal-panne');
 };
 
-window.voirDetailsPanne = function() { document.getElementById('modal-panne').classList.add('hidden'); selectedId = pompeEnPanneTemp; saveState(); };
-window.closeModals = function() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden')); };
+window.closeModals = () => fermer('modal-panne');
+window.voirDetailsPanne = function() {
+    closeModals();
+    choisie = enPanne;
+    afficher();
+};
 
 window.simulerClient = function() {
-    const p = pompes.find(x => x.id === selectedId);
-    if(!p.active) { alert("Impossible : Cette borne est éteinte !"); return; }
-    if(p.utilisee || p.attentePaiement) { alert("Une simulation est déjà en cours ou en attente de paiement !"); return; }
-    
-    p.utilisee = true; 
-    let fName = '--', pPrice = p.subtype.includes('Rapide') ? 0.60 : 0.30, carId = 1;
-    
-    if (p.type === 'fuel' && dbCarburants.length > 0) {
-        const r = dbCarburants[Math.floor(Math.random() * dbCarburants.length)];
-        fName = r.nom; pPrice = parseFloat(r.prix); carId = r.id;
-    }
-    
-    p.simData = {
-        progress: 0, targetLiters: (Math.random() * 40 + 10).toFixed(1), targetKwh: (Math.random() * 30 + 10).toFixed(1),
-        fuelName: fName, carId: carId, priceL: pPrice, priceKwh: pPrice, timeTotal: 10, timeElapsed: 0
+    const borne = choisie;
+    if (!borne.active) return alert('Cette borne est éteinte.');
+    if (borne.service || borne.plein) return alert('Cette borne est déjà occupée.');
+
+    const possibles = energies.filter((e) => e.type === borne.type && e.disponible
+        && (e.type === 'carburant' || e.nom.includes('rapide') === borne.genre.includes('Rapide')));
+    if (!possibles.length) return alert('Aucune énergie disponible à cette borne.');
+
+    borne.service = {
+        energie: possibles[Math.floor(Math.random() * possibles.length)],
+        cible: Number((Math.random() * 30 + 10).toFixed(1)),
+        avancement: 0,
+        minuterie: setInterval(() => {
+            borne.service.avancement = Math.min(1, borne.service.avancement + 0.2 / DUREE_PLEIN);
+            if (borne.service.avancement === 1) {
+                clearInterval(borne.service.minuterie);
+                finDuService(borne);
+            }
+            if (borne === choisie) afficherDetail();
+        }, 200),
     };
-    
-    renderPumpList(); updateDetailView();
-    
-    p.simTimer = setInterval(() => {
-        p.simData.timeElapsed += 0.2; p.simData.progress = p.simData.timeElapsed / p.simData.timeTotal;
-        
-        if (p.simData.progress >= 1) {
-            p.simData.progress = 1; clearInterval(p.simTimer); p.simTimer = null;
-            if(selectedId === p.id) updateDetailView(); renderPumpList(); 
-            
-            let isFuel = p.type === 'fuel';
-            let qteLivre = isFuel ? p.simData.targetLiters : p.simData.targetKwh;
-            let totalPaye = isFuel ? (qteLivre * p.simData.priceL) : (qteLivre * p.simData.priceKwh);
-            
-            if (isFuel && p.simData.carId) {
-                fetch('../../../../api/update_stock.php', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ car_id: p.simData.carId, litres: qteLivre })
-                }).then(() => fetchGaugesData()); 
-            }
-
-            if (p.subtype.includes('Caisse')) {
-                p.attentePaiement = true;
-                p.envoyeEnCaisse = false;
-                saveState();
-            } else {
-                let modeAleatoire = Math.random() > 0.5 ? 'CB' : 'CCE'; 
-                let payload = {
-                    mode: modeAleatoire, 
-                    total: totalPaye.toFixed(2), 
-                    num_caisse: null,
-                    num_pompe: p.id,
-                    panier: [{
-                        is_energy: true, energy_type: p.type,
-                        car_id: isFuel ? p.simData.carId : null,
-                        elec_id: !isFuel ? (p.subtype.includes('Rapide') ? 1 : 2) : null,
-                        qte: qteLivre
-                    }]
-                };
-                
-                fetch('../../../../api/create_transaction.php', { method: 'POST', body: JSON.stringify(payload) })
-                    .then(res => res.json())
-                    .then(data => {
-                        const transIframe = window.parent.document.getElementById('iframe-transactions');
-                        if(transIframe) transIframe.contentWindow.postMessage({ action: 'RELOAD_TRANSACTIONS' }, '*');
-                    });
-
-                setTimeout(() => { p.utilisee = false; p.simData = null; saveState(); fetchGaugesData(); }, 3000);
-            }
-        } else { if(selectedId === p.id) updateDetailView(); }
-    }, 200);
+    afficher();
 };
+
+async function finDuService(borne) {
+    const { energie, cible: quantite } = borne.service;
+    afficher();
+    try {
+        if (borne.en_caisse) {
+            await faire('ventes', 'tirer', { id: energie.id, quantite });
+            const montant = enCentimes(quantite * energie.prix) / 100;
+            changer(borne.id, () => { borne.plein = { id: energie.id, nom: energie.nom, quantite, montant, envoye: false }; });
+            chargerCuves();
+        } else {
+            await faire('ventes', 'borne', { type: energie.type, id: energie.id, quantite, borne: borne.id });
+            diffuser('ventes_modifiees');
+        }
+    } catch (erreur) {
+        alert(`${borne.nom} : ${erreur.message}`);
+    }
+    setTimeout(() => { borne.service = null; afficher(); }, borne.en_caisse ? 0 : 3000);
+}

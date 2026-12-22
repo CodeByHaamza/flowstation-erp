@@ -1,8 +1,14 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../../../src/bootstrap.php';
+exiger_page('employe');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>TPE Station Service - Sprint 4</title>
+    <title>TPE - Station 4E</title>
     <link rel="stylesheet" href="tpe_style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -41,6 +47,10 @@
             <div class="control-card mode-automate">
                 <h3>⛽ Automate 24/24</h3>
                 <p style="font-size:0.85em; color:#666;">Pré-autorisation pompe.</p>
+                <div class="input-group">
+                    <label for="carburant">Carburant :</label>
+                    <select id="carburant" class="digital-display" style="font-size:1em;"></select>
+                </div>
                 <button class="btn-sig" style="background:#9b59b6;" onclick="activerModeAutomate()">
                     1. Activer Pompe
                 </button>
@@ -117,6 +127,7 @@
 
     </div>
 
+    <script src="<?= racine() ?>js/commun.js"></script>
     <script src="tpe_logic.js"></script>
 </body>
 </html>

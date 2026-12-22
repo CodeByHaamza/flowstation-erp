@@ -1,46 +1,4 @@
-/**
- * code/views/interne/dashboard/dashboard_logic.js
- * Logique principale du tableau de bord ERP FlowStation
- *
- * Ce fichier gère l'ensemble des comportements interactifs du dashboard :
- *
- * 1. MOSAÏQUE (layout)
- *    - Chargement/sauvegarde du layout dans localStorage (par user_id)
- *    - Drag & drop des widgets (avec animation FLIP)
- *    - Redimensionnement via poignée resize-handle (grid CSS)
- *    - Inversion gauche/droite des colonnes
- *    - Navigation entre les pages gérant (slider CSS)
- *
- * 2. TPE VIRTUEL (simulation matériel bancaire)
- *    - Réception du signal START_PAYMENT depuis le module Scan
- *    - Gestion CB : insertion carte → saisie code PIN → vérification via banque.php
- *    - Gestion CCE : scan carte → saisie code PIN → débit via cce.php?action=debit
- *    - Diffusion du résultat (PAYMENT_SUCCESS / PAYMENT_FAILED) à toutes les iFrames
- *
- * 3. SCANNER HARDWARE (simulation lecteur code-barre)
- *    - Chargement du catalogue produits via get_produits.php
- *    - Affichage de l'étagère virtuelle avec recherche
- *    - Envoi du code scanné à l'iFrame Scan via postMessage HW_SCAN
- *
- * 4. COMMUNICATION INTER-IFRAMES (postMessage)
- *    - Dashboard écoute les messages entrants (START_PAYMENT)
- *    - Dashboard diffuse les messages sortants vers toutes les iFrames
- *
- * 5. ALERTES STOCK
- *    - Appel à check_alertes_stock.php au chargement du dashboard
- *    - Affichage des alertes de stock critique dans le bandeau #alert-container
- *
- * Variables globales :
- *   currentUserId  (int)    — Défini dans dashboard.php via PHP, utilisé comme clé localStorage
- *   draggedSlot    (Element|null) — Widget en cours de drag
- *   isResizing     (bool)   — Indique si un redimensionnement est en cours
- *   resizeSlot     (Element|null) — Widget en cours de redimensionnement
- *   tpeActive      (bool)   — TPE en attente d'une transaction
- *   tpeMode        (string) — Mode de paiement actif ("CB" ou "CCE")
- *   tpeAmount      (float)  — Montant à encaisser
- *   tpeCode        (string) — Code PIN saisi sur le TPE virtuel
- *   tpeInitiator   (string) — Module ayant déclenché le paiement ("scan" ou "cce")
- */
+/* Le tableau de bord : une mosaïque de modules à déplacer et redimensionner, le lecteur de codes-barres et le terminal de paiement. */
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // INITIALISATION — exécutée après le chargement complet du DOM
@@ -133,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Vérification des stocks et déclenchement des réappros auto au chargement
-    verifierStocksEtReappro();
+    verifierLivraisons();
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -464,7 +422,7 @@ document.addEventListener('mousemove', function(e) {
     if (isReversed) dx = -dx;
 
     let colWidth = containerWidth / 12; // Largeur d'une colonne en pixels
-    let rowHeight = 110;                 // Hauteur d'une ligne en pixels (correspond au CSS)
+    let rowHeight = parseFloat(getComputedStyle(resizeSlot.parentNode).gridAutoRows) + 10; // Une ligne et son espacement
 
     let colsToAdd = Math.round(dx / colWidth);
     let rowsToAdd = Math.round(dy / rowHeight);
@@ -565,315 +523,160 @@ function loadLayout() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// SCANNER HARDWARE — Étagère virtuelle et simulation lecteur code-barre
+// LECTEUR DE CODES-BARRES
 // ═══════════════════════════════════════════════════════════════════════════════
 
-let hwProductsArray = []; // Cache du catalogue produits
+let produits = [];
 
-// Chargement du catalogue produits depuis l'API au démarrage
-fetch('../../../api/get_produits.php')
-    .then(res => res.json())
-    .then(json => {
-        if (json.status === 'success') {
-            hwProductsArray = json.data;
-            renderHWShelf(""); // Affiche tous les produits initialement
-        }
-    })
-    .catch(() => console.log('API Produits indisponible'));
-
-/**
- * Affiche les produits de l'étagère virtuelle filtrés par terme de recherche.
- * Chaque article cliquable simule un scan laser et envoie le code au module Scan.
- *
- * @param {string} searchTerm - Terme de recherche (libellé ou code produit)
- */
-function renderHWShelf(searchTerm) {
-    const shelf = document.getElementById('hw-shelf');
-    if (!shelf) return;
-    shelf.innerHTML = "";
-
-    const filtered = hwProductsArray.filter(p =>
-        p.libelle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.code.includes(searchTerm)
-    );
-
-    filtered.forEach(item => {
-        const div     = document.createElement('div');
-        div.className = 'shelf-item';
-        div.innerHTML = `
-            <div style="font-size:1.5em">${item.emoji || '📦'}</div>
-            <div>${item.libelle}</div>
-            <div style="font-size:0.75em; color:#7f8c8d; margin-top:3px; font-family:monospace;">${item.code}</div>
-        `;
-        div.onclick = () => {
-            simulateLaser();            // Animation visuelle du laser
-            envoyerCodeAuScan(item.code); // Envoi du code au module Scan via postMessage
-        };
-        shelf.appendChild(div);
-    });
+function chargerProduits() {
+    lire('catalogue', 'produits').then((reponse) => {
+        produits = reponse.produits;
+        searchProductHW();
+    }).catch(afficherAlerte);
 }
 
-/** Filtre l'étagère en temps réel lors de la saisie dans le champ de recherche. */
+/** Chaque article de l'étagère se « scanne » d'un clic : la caisse reçoit son code. */
 window.searchProductHW = function() {
-    renderHWShelf(document.getElementById('hw-search').value);
+    const recherche = elt('hw-search').value.toLowerCase();
+    elt('hw-shelf').replaceChildren(...produits
+        .filter((p) => p.libelle.toLowerCase().includes(recherche) || p.code.includes(recherche))
+        .map((p) => {
+            const div = document.createElement('div');
+            div.className = 'shelf-item';
+            div.innerHTML = `
+                <div style="font-size:1.5em">${echapper(p.emoji || '📦')}</div>
+                <div>${echapper(p.libelle)}</div>
+                <div style="font-size:0.75em; color:#7f8c8d; margin-top:3px; font-family:monospace;">${echapper(p.code)}</div>`;
+            div.onclick = () => {
+                eclairerLaser();
+                diffuser('scanner', { code: p.code });
+            };
+            return div;
+        }));
 };
 
-/**
- * Simule visuellement un flash de laser (ligne verte → rouge après 300ms).
- * Purement cosmétique, pour l'immersion de la simulation matérielle.
- */
-function simulateLaser() {
-    const laser = document.querySelector('.laser');
-    if (!laser) return;
-    laser.style.background  = '#0f0';
-    laser.style.boxShadow   = '0 0 10px #0f0';
-    setTimeout(() => {
-        laser.style.background = 'red';
-        laser.style.boxShadow  = '0 0 10px red';
-    }, 300);
-}
-
-/**
- * Envoie un code-barre à l'iFrame du module Scan via postMessage.
- * Le module Scan écoute l'action "HW_SCAN" et ajoute l'article au panier.
- *
- * @param {string} codeBarre - Code produit à scanner
- */
-function envoyerCodeAuScan(codeBarre) {
-    const iframe = document.getElementById('iframe-scan');
-    if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ action: 'HW_SCAN', code: codeBarre }, '*');
-    }
+function eclairerLaser() {
+    const { style } = document.querySelector('.laser');
+    Object.assign(style, { background: '#0f0', boxShadow: '0 0 10px #0f0' });
+    setTimeout(() => Object.assign(style, { background: 'red', boxShadow: '0 0 10px red' }), 300);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// TPE VIRTUEL — Simulation du terminal de paiement bancaire
+// TERMINAL DE PAIEMENT
 // ═══════════════════════════════════════════════════════════════════════════════
 
-let tpeActive   = false; // TPE activé (une transaction en cours)
-let tpeMode     = '';    // Mode courant : "CB" ou "CCE"
-let tpeAmount   = 0;     // Montant à encaisser
-let tpeCode     = '';    // Code PIN saisi (4 chiffres)
-let tpeInserted = false; // true si la carte CB est insérée
-let cceIdTemp   = '';    // ID de la carte CCE scannée
-let tpeInitiator = 'scan'; // Module ayant initié le paiement ("scan" ou "cce")
+/* Un module demande un paiement par le message « payer ». Le terminal lui répond « paiement_ok » ou « paiement_refuse ». */
 
-/**
- * Écoute les messages postMessage entrants depuis les iFrames modules.
- * Action gérée : START_PAYMENT — déclenche le TPE virtuel
- *
- * Données attendues avec START_PAYMENT :
- *   { action: "START_PAYMENT", mode: "CB"|"CCE", amount: float, initiator: string }
- */
-window.addEventListener('message', (event) => {
-    if (event.data.action === 'START_PAYMENT') {
-        tpeActive    = true;
-        tpeMode      = event.data.mode;
-        tpeAmount    = parseFloat(event.data.amount).toFixed(2);
-        tpeInitiator = event.data.initiator || 'scan';
+let paiement   = null;  // { moyen: 'cb' | 'cce', montant, demandeur }, ou null quand le terminal est en veille
+let codeSaisi  = '';
+let carteLue   = null;  // 'cb', ou le numéro de la carte cliente
+let occupe     = false; // Le serveur vérifie, ou l'écran annonce un résultat
 
-        // Affiche le TPE (retire la classe tpe-inactive)
-        document.getElementById('hw-tpe-container').classList.remove('tpe-inactive');
-        updateHwTpe(`A PAYER: ${tpeAmount}€\n${tpeMode === 'CB' ? 'INSERER CB SVP' : 'SCANNER CCE SVP'}`);
-    }
+ecouter({
+    payer({ moyen, montant, demandeur }) {
+        paiement = { moyen, montant, demandeur };
+        lireCarte(null);
+        occupe = false;
+        elt('hw-tpe-container').classList.remove('tpe-inactive');
+        ecranTpe(`À PAYER : ${euros(montant)}\n${moyen === 'cb' ? 'INSÉREZ LA CB' : 'SCANNEZ LA CCE'}`);
+    },
+    catalogue_modifie: chargerProduits,
 });
 
-/**
- * Met à jour le texte affiché sur l'écran du TPE virtuel.
- * @param {string} msg - Message à afficher (les \n créent des sauts de ligne)
- */
-function updateHwTpe(msg) {
-    document.getElementById('hw-tpe-screen').innerText = msg;
+function ecranTpe(message) {
+    elt('hw-tpe-screen').innerText = message;
 }
 
-/**
- * Gère le bouton "Insérer/Retirer CB" du TPE.
- * Premier clic : insère la carte → affiche l'invite de code PIN
- * Second clic  : retire la carte → annule la transaction
- */
-window.hwInsertCB = function() {
-    if (!tpeActive || tpeMode !== 'CB') return;
+function demanderCode() {
+    codeSaisi = '';
+    occupe = false;
+    ecranTpe('CODE :\n');
+}
 
-    if (!tpeInserted) {
-        // Insertion de la carte
-        tpeInserted = true;
-        document.getElementById('btn-hw-cb').innerText        = "Retirer CB";
-        document.getElementById('btn-hw-cb').style.background = "#e74c3c";
-        updateHwTpe("CODE PIN:\n");
-        tpeCode = "";
+function lireCarte(carte) {
+    carteLue = carte;
+    codeSaisi = '';
+    elt('btn-hw-cb').innerText = carte === 'cb' ? 'Retirer CB' : '💳 Insérer CB';
+    elt('btn-hw-cb').style.background = carte === 'cb' ? '#e74c3c' : '#3498db';
+}
+
+window.hwInsertCB = function() {
+    if (paiement?.moyen !== 'cb' || occupe) return;
+    if (carteLue) {
+        terminerPaiement('ANNULÉ', 'Carte retirée.');
     } else {
-        // Retrait de la carte → annulation
-        tpeInserted = false;
-        document.getElementById('btn-hw-cb').innerText        = "💳 Insérer CB";
-        document.getElementById('btn-hw-cb').style.background = "#3498db";
-        if (tpeActive) {
-            updateHwTpe("ANNULÉ");
-            setTimeout(resetHwTpe, 1500);
-            notifyCaisseFailed("Carte retirée.");
+        lireCarte('cb');
+        demanderCode();
+    }
+};
+
+window.hwScanCCE = async function() {
+    if (paiement?.moyen !== 'cce' || occupe) return;
+    const numero = prompt('Numéro de la carte cliente :')?.trim();
+    if (!numero) return;
+    try {
+        const { sans_code: sansCode } = await lire('cartes', 'etat', { carte: numero });
+        if (sansCode) {
+            ecranTpe('CARTE SANS CODE\nÀ CRÉER AU TPE');
+            return;
+        }
+        lireCarte(numero);
+        demanderCode();
+    } catch (erreur) {
+        ecranTpe(`${ecranRefus(erreur)}\nSCANNEZ LA CCE`);
+    }
+};
+
+window.hwTpePress = function(chiffre) {
+    if (!carteLue || occupe || codeSaisi.length === 4) return;
+    codeSaisi += chiffre;
+    ecranTpe('CODE :\n' + '*'.repeat(codeSaisi.length));
+};
+
+window.hwTpeCancel = function() {
+    if (paiement && !occupe) terminerPaiement('ANNULÉ', 'Paiement annulé.');
+};
+
+window.hwTpeValidate = async function() {
+    if (!carteLue || occupe || codeSaisi.length !== 4) return;
+    occupe = true;
+    ecranTpe('VÉRIFICATION...');
+    const { moyen, montant } = paiement;
+    try {
+        await (moyen === 'cb'
+            ? faire('banque', 'payer', { code: codeSaisi, montant })
+            : faire('cartes', 'autoriser', { code: codeSaisi, montant, carte: carteLue }));
+        terminerPaiement('PAIEMENT ACCEPTÉ');
+    } catch (erreur) {
+        if (erreur.motif === 'code') {
+            ecranTpe('CODE FAUX');
+            setTimeout(demanderCode, 1500);
+        } else {
+            terminerPaiement(ecranRefus(erreur), erreur.message);
         }
     }
 };
 
-/**
- * Simule le scan d'une carte CCE sur le TPE (via prompt).
- * En production réelle, cela serait remplacé par un lecteur NFC ou code-barre.
- */
-window.hwScanCCE = function() {
-    if (!tpeActive || tpeMode !== 'CCE') return;
-    cceIdTemp = prompt("ID de la carte CCE du client :");
-    if (!cceIdTemp) return;
-    updateHwTpe("CODE PIN:\n");
-    tpeCode = "";
-};
-
-/**
- * Gère l'appui sur une touche numérique du pavé TPE (0-9).
- * Le code PIN est limité à 4 chiffres, affichés masqués (étoiles).
- * @param {number} num - Chiffre pressé
- */
-window.hwTpePress = function(num) {
-    if (!tpeActive || (tpeMode === 'CB' && !tpeInserted) || (tpeMode === 'CCE' && !cceIdTemp)) return;
-    if (tpeCode.length < 4) {
-        tpeCode += num;
-        updateHwTpe("CODE PIN:\n" + "*".repeat(tpeCode.length));
-    }
-};
-
-/** Annule le paiement en cours et réinitialise le TPE. */
-window.hwTpeCancel = function() {
-    if (!tpeActive) return;
-    updateHwTpe("ANNULÉ");
-    setTimeout(resetHwTpe, 1500);
-    notifyCaisseFailed("Paiement annulé.");
-};
-
-/**
- * Valide le paiement : vérifie le code PIN auprès de l'API appropriée.
- *
- * Mode CB  → appel à banque.php (simulation autorisation bancaire)
- *   - Code PIN de test universel : "1234"
- *   - En cas de succès : attend 2s puis diffuse PAYMENT_SUCCESS
- *
- * Mode CCE → appel à cce.php?action=debit
- *   - Vérifie le solde ET le code PIN en une seule requête
- *   - Retourne no_funds si le solde est insuffisant
- */
-window.hwTpeValidate = function() {
-    if (!tpeActive || tpeCode.length !== 4) return;
-    updateHwTpe("VÉRIFICATION...");
-
-    if (tpeMode === 'CB') {
-        fetch('../../../api/banque.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: `code=${tpeCode}&montant=${tpeAmount}&action=paiement`
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'success' || tpeCode === '1234') {
-                // Paiement accepté
-                updateHwTpe("PAIEMENT OK\nRETIREZ CARTE");
-                setTimeout(notifyCaisseSuccess, 2000);
-            } else {
-                // Code PIN incorrect
-                updateHwTpe("CODE FAUX");
-                setTimeout(() => { tpeCode = ""; updateHwTpe("CODE PIN:\n"); }, 1500);
-            }
-        })
-        .catch(() => { updateHwTpe("ERREUR RESEAU"); setTimeout(resetHwTpe, 2000); });
-
-    } else if (tpeMode === 'CCE') {
-        const formData = new FormData();
-        formData.append('code', tpeCode);
-        formData.append('montant', tpeAmount);
-
-        fetch(`../../../api/cce.php?action=debit&cce_id=${cceIdTemp}`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'success') {
-                // Débit réussi
-                updateHwTpe("PAIEMENT OK");
-                setTimeout(notifyCaisseSuccess, 2000);
-            } else if (data.status === 'no_funds') {
-                // Solde insuffisant : invite à retaper (sans réinitialiser)
-                updateHwTpe("FONDS INSUFF.");
-                setTimeout(() => { tpeCode = ""; updateHwTpe("CODE PIN:\n"); }, 1500);
-            } else {
-                // Erreur (code faux, carte invalide...)
-                updateHwTpe("ERREUR / REFUSÉ");
-                setTimeout(() => { tpeCode = ""; updateHwTpe("CODE PIN:\n"); }, 1500);
-            }
-        });
-    }
-};
-
-/**
- * Diffuse le signal de succès à toutes les iFrames.
- * L'action envoyée dépend du module initiateur :
- *   - Scan → PAYMENT_SUCCESS
- *   - CCE  → CCE_PAYMENT_SUCCESS
- * Envoie également RELOAD_TRANSACTIONS pour rafraîchir la liste des transactions.
- */
-function notifyCaisseSuccess() {
-    const actionName = (tpeInitiator === 'cce') ? 'CCE_PAYMENT_SUCCESS' : 'PAYMENT_SUCCESS';
-    document.querySelectorAll('iframe').forEach(ifr => {
-        ifr.contentWindow.postMessage({
-            action: actionName,
-            mode:   (tpeMode === 'CB' ? 'Carte Bancaire' : 'Carte CCE'),
-            cce_id: (tpeMode === 'CCE' ? cceIdTemp : null)
-        }, '*');
-        // Signal de rechargement de la liste des transactions du jour
-        ifr.contentWindow.postMessage({ action: 'RELOAD_TRANSACTIONS' }, '*');
-    });
-    resetHwTpe();
-}
-
-/**
- * Diffuse le signal d'échec à toutes les iFrames.
- * @param {string} msg - Message d'erreur à transmettre au module initiateur
- */
-function notifyCaisseFailed(msg) {
-    const actionName = (tpeInitiator === 'cce') ? 'CCE_PAYMENT_FAILED' : 'PAYMENT_FAILED';
-    document.querySelectorAll('iframe').forEach(ifr => {
-        ifr.contentWindow.postMessage({ action: actionName, message: msg }, '*');
-    });
-}
-
-/**
- * Réinitialise complètement l'état du TPE virtuel.
- * Retire la carte CB si elle était insérée, remet le TPE en veille.
- */
-function resetHwTpe() {
-    tpeActive    = false;
-    tpeMode      = '';
-    tpeAmount    = 0;
-    tpeCode      = '';
-    cceIdTemp    = '';
-    tpeInitiator = 'scan';
-
-    // Retire la carte si elle était physiquement insérée
-    if (tpeInserted) hwInsertCB();
-
-    document.getElementById('hw-tpe-container').classList.add('tpe-inactive');
-    updateHwTpe("EN ATTENTE...");
+/** Annonce le résultat au module qui a demandé le paiement, puis remet le terminal en veille. */
+function terminerPaiement(ecran, refus = null) {
+    const { demandeur, moyen } = paiement;
+    occupe = true;
+    ecranTpe(ecran);
+    setTimeout(() => {
+        paiement = null;
+        lireCarte(null);
+        elt('hw-tpe-container').classList.add('tpe-inactive');
+        ecranTpe('EN ATTENTE...');
+        diffuser(refus ? 'paiement_refuse' : 'paiement_ok', { demandeur, moyen, message: refus });
+    }, 1500);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// DÉCONNEXION — Modal de confirmation
+// DÉCONNEXION
 // ═══════════════════════════════════════════════════════════════════════════════
 
-/** Affiche la modale de confirmation de déconnexion. */
-window.confirmLogout = function() {
-    document.getElementById('modal-logout').classList.remove('hidden');
-};
-
-/** Ferme la modale sans déconnecter. */
-window.closeLogout = function() {
-    document.getElementById('modal-logout').classList.add('hidden');
-};
+window.confirmLogout = () => ouvrir('modal-logout');
+window.closeLogout = () => fermer('modal-logout');
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // GESTION DES VUES — Bascule Employé / Gérant
@@ -910,42 +713,21 @@ window.switchRoleView = function(role) {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// ALERTES STOCK — Vérification au chargement du dashboard
+// LIVRAISONS ET ALERTES
 // ═══════════════════════════════════════════════════════════════════════════════
 
-/**
- * Appelle check_alertes_stock.php et affiche les alertes de stock critique
- * dans le bandeau #alert-container situé en haut du dashboard.
- *
- * Chaque alerte est un div fermable indépendamment.
- * Si aucune alerte, rien n'est affiché (alertes = []).
- */
-function verifierStocksEtReappro() {
-    fetch('../../../api/check_alertes_stock.php')
-        .then(response => response.json())
-        .then(data => {
-            if (data.success && data.alertes && data.alertes.length > 0) {
-                const alertContainer = document.getElementById('alert-container');
-                if (!alertContainer) return;
+/** Range les livraisons du jour et commande pour les cuves presque vides. Chaque commande passée donne une alerte. */
+function verifierLivraisons() {
+    faire('livraisons', 'avancer')
+        .then(({ alertes }) => alertes.forEach((message) => afficherAlerte({ message })))
+        .catch(afficherAlerte)
+        .finally(chargerProduits);
+}
 
-                data.alertes.forEach(message => {
-                    const alertDiv = document.createElement('div');
-                    alertDiv.className = 'auto-reappro-alert';
-
-                    const textSpan   = document.createElement('span');
-                    textSpan.textContent = message;
-
-                    // Bouton de fermeture individuel pour chaque alerte
-                    const closeBtn   = document.createElement('button');
-                    closeBtn.className = 'close-btn';
-                    closeBtn.innerHTML = '&times;';
-                    closeBtn.onclick   = function() { alertDiv.remove(); };
-
-                    alertDiv.appendChild(textSpan);
-                    alertDiv.appendChild(closeBtn);
-                    alertContainer.appendChild(alertDiv);
-                });
-            }
-        })
-        .catch(error => console.error("Erreur check alertes :", error));
+function afficherAlerte({ message }) {
+    const alerte = document.createElement('div');
+    alerte.className = 'auto-reappro-alert';
+    alerte.innerHTML = `<span>${echapper(message)}</span><button class="close-btn">&times;</button>`;
+    alerte.querySelector('button').onclick = () => alerte.remove();
+    elt('alert-container').append(alerte);
 }

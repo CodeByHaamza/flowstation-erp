@@ -2,7 +2,7 @@ body {
     font-family: Arial, sans-serif;
     background-color: #f4f4f9;
     margin: 0;
-    padding: 15px;
+    padding: 8px;
     box-sizing: border-box;
     height: 100vh;
     overflow: hidden;
@@ -10,12 +10,12 @@ body {
 
 .master-detail-container {
     display: flex;
-    gap: 20px;
-    height: calc(100vh - 30px);
+    gap: 8px;
+    height: calc(100vh - 16px);
 }
 
 .master-pane {
-    flex: 1.2;
+    flex: 1;
     background: #fff;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
@@ -26,11 +26,11 @@ body {
 }
 
 .detail-pane {
-    flex: 1.8;
+    flex: 1.2;
     background: #fff;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    padding: 25px;
+    padding: 14px;
     overflow-y: auto;
     position: relative;
     display: flex;
@@ -43,11 +43,15 @@ body {
     flex: 1;
 }
 
+.master-header h2, .master-header h3 { font-size: 1.05em; }
+.master-header .btn { white-space: nowrap; }
+
 .master-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 20px;
+    gap: 8px;
+    padding: 10px 12px;
     background: #f8f9fa;
     border-bottom: 1px solid #eee;
 }

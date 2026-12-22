@@ -1,0 +1,7 @@
+/* Ce que les modules du tableau de bord partagent. Chacun vit dans une tuile que l'employé redimensionne : tout doit rester atteignable. */
+
+/* Une fenêtre plus haute que la tuile défile, au lieu de couper son bouton de validation. */
+.modal, .modal-overlay { overflow-y: auto; }
+.modal > *, .modal-overlay > * { margin: auto; flex-shrink: 0; max-width: 95%; box-sizing: border-box; }
+
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #f1c40f; outline-offset: 1px; }

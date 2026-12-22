@@ -34,7 +34,7 @@
             </div>
 
             <div id="step-fuel-list" style="display: none; width: 100%; text-align: center;">
-                <h2 style="color:#1a365d; margin-bottom:20px;">Choisissez votre pompe</h2>
+                <h2 style="color:#1a365d; margin-bottom:20px;">Choisissez votre carburant</h2>
                 
                 <div id="carburants-list" class="carburants-container">
                     <p>Chargement des prix...</p>
@@ -52,10 +52,7 @@
         </div>
     </div>
 
+    <script src="../../../js/commun.js"></script>
     <script src="automate_logic.js"></script>
-    <script>
-        // On précharge les données au cas où
-        document.addEventListener('DOMContentLoaded', loadCarburants);
-    </script>
 </body>
 </html>
